@@ -17,7 +17,6 @@ import { renderLineChart, renderBarChart } from './charts.js';
 import {
   CAR_CATALOG,
   CAR_COLORS,
-  BODY_LABELS,
   getCarIllustrationSvg,
   getBrandLogoUrl,
   fetchCarPhoto,
@@ -30,6 +29,7 @@ import {
   readFileAsImage,
   recognizeOdometerFromRegion
 } from './ocr.js';
+import { tr } from './i18n.js';
 
 const POPULAR_STATIONS = ['Shell', 'EKO', 'BP', 'Aegean', 'Avin', 'Revoil', 'Coral'];
 
@@ -40,7 +40,7 @@ let currentGrade = 'Απλό';
 
 // Vehicle Picker state
 let pickerState = {
-  step: 'garage', // 'garage' | 'brands' | 'models' | 'engine' | 'custom'
+  step: 'garage',
   brandSearch: '',
   modelSearch: '',
   selectedBrand: null,
@@ -48,8 +48,9 @@ let pickerState = {
   selectedEngineIdx: 0,
   customEngineName: '',
   customEngineFuel: 'Βενζίνη',
-  selectedColor: '#10b981',
-  previewPhotoUrl: ''
+  selectedColor: '#007AFF',
+  previewPhotoUrl: '',
+  customPhotoDataUrl: ''
 };
 
 const els = {
@@ -125,11 +126,10 @@ const els = {
   vehiclesList: document.getElementById('vehiclesList'),
   settingsAddCarBtn: document.getElementById('settingsAddCarBtn'),
   themeGroup: document.getElementById('themeGroup'),
+  langGroup: document.getElementById('langGroup'),
   exportJsonBtn: document.getElementById('exportJsonBtn'),
   exportCsvBtn: document.getElementById('exportCsvBtn'),
   importJsonInput: document.getElementById('importJsonInput'),
-  loadDemoBtn: document.getElementById('loadDemoBtn'),
-  clearDataBtn: document.getElementById('clearDataBtn'),
 
   // Modal & Toast
   vehicleModal: document.getElementById('vehicleModal'),
@@ -149,6 +149,18 @@ const els = {
   toast: document.getElementById('toast')
 };
 
+function getLang() {
+  return state?.settings?.lang === 'el' ? 'el' : 'en';
+}
+
+function t(key, vars) {
+  return tr(getLang(), key, vars);
+}
+
+function getLocale() {
+  return getLang() === 'el' ? 'el-GR' : 'en-GB';
+}
+
 function parseDecimal(val) {
   if (val == null) return NaN;
   const cleaned = String(val).trim().replace(/\s+/g, '').replace(',', '.');
@@ -158,20 +170,20 @@ function parseDecimal(val) {
 }
 
 function fmtNum(val, decimals = 2) {
-  return Number(val).toLocaleString('el-GR', {
+  return Number(val).toLocaleString(getLocale(), {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals
   });
 }
 
 function fmtInt(val) {
-  return Math.round(Number(val)).toLocaleString('el-GR');
+  return Math.round(Number(val)).toLocaleString(getLocale());
 }
 
 function fmtDate(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('el-GR', {
+  return d.toLocaleDateString(getLocale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -214,25 +226,44 @@ function getActiveFillups() {
   return state.fillups.filter((f) => f.vehicleId === veh.id);
 }
 
+function translateBaseFuel(baseFuel) {
+  if (baseFuel === 'Diesel') return t('baseDiesel');
+  if (baseFuel === 'LPG') return t('baseLpg');
+  return t('basePetrol');
+}
+
 function getGradeLabels(baseFuel) {
   if (baseFuel === 'Diesel') {
-    return { simple: 'Απλό Diesel', super: 'Σούπερ Diesel' };
+    return { simple: t('dieselSimple'), super: t('dieselSuper') };
   }
   if (baseFuel === 'LPG') {
-    return { simple: 'Απλό LPG', super: 'Σούπερ LPG' };
+    return { simple: t('lpgSimple'), super: t('lpgSuper') };
   }
-  return { simple: 'Απλή (95)', super: 'Σούπερ (100)' };
+  return { simple: t('petrolSimple'), super: t('petrolSuper') };
 }
 
 function formatFuelDisplay(baseFuel, grade) {
   const labels = getGradeLabels(baseFuel);
+  const baseLabel = translateBaseFuel(baseFuel);
   return grade === 'Σούπερ'
-    ? `${baseFuel} • ${labels.super}`
-    : `${baseFuel} • ${labels.simple}`;
+    ? `${baseLabel} • ${labels.super}`
+    : `${baseLabel} • ${labels.simple}`;
+}
+
+function formatEntryFuelTag(item, vehicle) {
+  if (item.fuelGrade) {
+    const base = vehicle?.baseFuel || (item.fuelType?.includes('Diesel') ? 'Diesel' : item.fuelType?.includes('LPG') ? 'LPG' : 'Βενζίνη');
+    return formatFuelDisplay(base, item.fuelGrade);
+  }
+  return item.fuelType;
+}
+
+function translateBody(body) {
+  return t(`body_${body || 'hatchback'}`);
 }
 
 function renderCarMediaHtml(vehicle) {
-  const svg = getCarIllustrationSvg(vehicle.bodyType || 'hatchback', vehicle.color || '#10b981');
+  const svg = getCarIllustrationSvg(vehicle.bodyType || 'hatchback', vehicle.color || '#007AFF');
   if (vehicle.imageUrl) {
     return `<img src="${escapeHtml(vehicle.imageUrl)}" alt="${escapeHtml(vehicle.name)}" onerror="this.parentElement.innerHTML=decodeURIComponent('${encodeURIComponent(svg)}')" />`;
   }
@@ -250,9 +281,29 @@ function applyTheme(theme) {
   });
 }
 
+function applyLanguage(lang) {
+  const activeLang = lang === 'el' ? 'el' : 'en';
+  document.documentElement.lang = activeLang;
+  document.title = t('pageTitle');
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    el.innerHTML = t(el.dataset.i18nHtml);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+
+  els.langGroup.querySelectorAll('.seg-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.lang === activeLang);
+  });
+}
+
 function updateOnlineBadge() {
   const online = navigator.onLine;
-  els.offlineStatus.textContent = 'Offline';
+  els.offlineStatus.textContent = t('offline');
   els.offlineStatus.classList.toggle('hidden', online);
 }
 
@@ -288,7 +339,7 @@ function navigateTo(viewName) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function renderFillupCard(item, { compact = false } = {}) {
+function renderFillupCard(item, vehicle, { compact = false } = {}) {
   const tags = [];
   if (item.pricePerLiter > 0) {
     tags.push(`<span class="tag">${fmtNum(item.pricePerLiter, 3)} €/L</span>`);
@@ -305,23 +356,23 @@ function renderFillupCard(item, { compact = false } = {}) {
     );
   }
   if (!item.fullTank) {
-    tags.push(`<span class="tag">Μερικό</span>`);
+    tags.push(`<span class="tag">${escapeHtml(t('partial'))}</span>`);
   }
-  tags.push(`<span class="tag">${escapeHtml(item.fuelType)}</span>`);
+  tags.push(`<span class="tag">${escapeHtml(formatEntryFuelTag(item, vehicle))}</span>`);
 
   const actionsHtml = compact
     ? ''
     : `
       <div class="fillup-actions">
-        <button type="button" class="mini-btn" data-edit-id="${escapeHtml(item.id)}">Επεξεργασία</button>
-        <button type="button" class="mini-btn danger" data-delete-id="${escapeHtml(item.id)}">Διαγραφή</button>
+        <button type="button" class="mini-btn" data-edit-id="${escapeHtml(item.id)}">${escapeHtml(t('editBtn'))}</button>
+        <button type="button" class="mini-btn danger" data-delete-id="${escapeHtml(item.id)}">${escapeHtml(t('deleteBtn'))}</button>
       </div>
     `;
 
   return `
     <article class="fillup-row">
       <div class="fillup-top">
-        <span class="fillup-station">${escapeHtml(item.station || 'Χωρίς πρατήριο')}</span>
+        <span class="fillup-station">${escapeHtml(item.station || t('noStation'))}</span>
         <span class="fillup-eur">${fmtNum(item.amountEur, 2)} €</span>
       </div>
       <div class="fillup-sub">
@@ -340,16 +391,15 @@ function renderActiveVehicleUI() {
   els.topbarCarMedia.innerHTML = renderCarMediaHtml(vehicle);
 
   if (vehicle.isUnconfigured && !vehicle.make) {
-    els.activeVehicleName.textContent = 'Επίλεξε Όχημα';
-    els.activeVehicleSub.textContent = 'Μάρκα, μοντέλο & κινητήρας';
+    els.activeVehicleName.textContent = t('chooseVehicle');
+    els.activeVehicleSub.textContent = t('makeAndModel');
   } else {
     els.activeVehicleName.textContent = vehicle.name;
     const shortEng = vehicle.engine ? vehicle.engine.split('(')[0].trim() : '';
-    const parts = [shortEng, vehicle.baseFuel].filter(Boolean);
-    els.activeVehicleSub.textContent = parts.join(' • ') || 'Αλλαγή οχήματος';
+    const parts = [shortEng, translateBaseFuel(vehicle.baseFuel)].filter(Boolean);
+    els.activeVehicleSub.textContent = parts.join(' • ') || t('changeVehicle');
   }
 
-  // Lazy-fetch Wikipedia photo if vehicle has make+model but no photo saved yet
   if (vehicle.make && vehicle.model && !vehicle.imageUrl && navigator.onLine) {
     fetchCarPhoto(vehicle.make, vehicle.model).then(async (url) => {
       if (url && !vehicle.imageUrl) {
@@ -364,10 +414,13 @@ function renderActiveVehicleUI() {
 }
 
 function renderAll() {
-  renderActiveVehicleUI();
+  applyLanguage(getLang());
   applyTheme(state.settings.theme);
+  updateOnlineBadge();
+  renderActiveVehicleUI();
   checkIosBanner();
 
+  const vehicle = getActiveVehicle();
   const enriched = enrichFillups(getActiveFillups());
   const summary = computeSummary(enriched);
 
@@ -381,18 +434,19 @@ function renderAll() {
   }
 
   if (summary.count === 0) {
-    els.heroMeta.textContent =
-      'Καταχώρισε το πρώτο σου γέμισμα για να ξεκινήσουν οι υπολογισμοί.';
+    els.heroMeta.textContent = t('heroEmpty');
   } else if (summary.latestWithConsumption) {
     const l = summary.latestWithConsumption;
-    els.heroMeta.textContent = `Τελευταίο φουλ (${l.station}): ${fmtNum(
-      l.litersPer100km,
-      1
-    )} L/100km • ${fmtInt(summary.totalDistanceKm)} km`;
+    els.heroMeta.textContent = t('heroLatestFull', {
+      station: l.station || t('noStation'),
+      cons: fmtNum(l.litersPer100km, 1),
+      km: fmtInt(summary.totalDistanceKm)
+    });
   } else {
-    els.heroMeta.textContent = `${summary.count} ${
-      summary.count === 1 ? 'καταχώριση' : 'καταχωρίσεις'
-    } — βάλε 2 γεμίσματα με χιλιόμετρα για κατανάλωση.`;
+    els.heroMeta.textContent = t('heroNeedTwo', {
+      count: summary.count,
+      entries: summary.count === 1 ? t('entryOne') : t('entryMany')
+    });
   }
 
   els.kpiMonthEur.textContent = `${fmtNum(summary.monthEur, 2)} €`;
@@ -404,10 +458,10 @@ function renderAll() {
 
   const recent = [...enriched].reverse().slice(0, 3);
   if (recent.length === 0) {
-    els.recentList.innerHTML = `<div class="empty-state">Δεν υπάρχουν ακόμα καταχωρίσεις.</div>`;
+    els.recentList.innerHTML = `<div class="empty-state">${escapeHtml(t('noEntriesYet'))}</div>`;
   } else {
     els.recentList.innerHTML = recent
-      .map((item) => renderFillupCard(item, { compact: true }))
+      .map((item) => renderFillupCard(item, vehicle, { compact: true }))
       .join('');
   }
 
@@ -416,11 +470,23 @@ function renderAll() {
   if (currentView === 'history' && !els.archiveStatsPane.classList.contains('hidden')) {
     renderStats(enriched, summary);
   }
+
+  // Keep Add form labels/hints translated if currently visible or editing
+  if (els.editingId.value) {
+    els.formTitle.textContent = t('editFillupTitle');
+    els.submitFillupBtn.textContent = t('updateBtn');
+  } else {
+    els.formTitle.textContent = t('newFillupTitle');
+    els.submitFillupBtn.textContent = t('saveBtn');
+  }
+  updateFuelGradeUI(currentGrade);
+  setKmMode(currentKmMode);
 }
 
 function renderHistory(preEnriched) {
+  const vehicle = getActiveVehicle();
   const enriched = preEnriched || enrichFillups(getActiveFillups());
-  const query = els.historySearch.value.trim().toLocaleLowerCase('el-GR');
+  const query = els.historySearch.value.trim().toLowerCase();
   const gradeFilter = els.historyGradeFilter.value;
 
   const filtered = [...enriched]
@@ -428,17 +494,19 @@ function renderHistory(preEnriched) {
     .filter((f) => {
       if (gradeFilter !== 'all' && f.fuelGrade !== gradeFilter) return false;
       if (!query) return true;
-      const hay = `${f.station} ${f.notes} ${f.fuelType}`.toLocaleLowerCase('el-GR');
+      const hay = `${f.station} ${f.notes} ${f.fuelType}`.toLowerCase();
       return hay.includes(query);
     });
 
   els.historyCount.textContent = String(filtered.length);
   if (filtered.length === 0) {
-    els.historyList.innerHTML = `<div class="empty-state">Δεν βρέθηκαν καταχωρίσεις.</div>`;
+    els.historyList.innerHTML = `<div class="empty-state">${escapeHtml(t('noMatchingEntries'))}</div>`;
     return;
   }
 
-  els.historyList.innerHTML = filtered.map((item) => renderFillupCard(item)).join('');
+  els.historyList.innerHTML = filtered
+    .map((item) => renderFillupCard(item, vehicle))
+    .join('');
 }
 
 function renderStats(preEnriched, preSummary) {
@@ -446,10 +514,10 @@ function renderStats(preEnriched, preSummary) {
   const summary = preSummary || computeSummary(enriched);
 
   els.statAvgCons.textContent =
-    summary.avgConsumption != null ? `Μ.Ο. ${fmtNum(summary.avgConsumption, 1)} L/100km` : '--';
+    summary.avgConsumption != null ? `${t('avgShort')} ${fmtNum(summary.avgConsumption, 1)} L/100km` : '--';
   els.statAvgPrice.textContent =
-    summary.avgPricePerLiter != null ? `Μ.Ο. ${fmtNum(summary.avgPricePerLiter, 3)} €/L` : '--';
-  els.statYearTotal.textContent = `Φέτος: ${fmtNum(summary.yearEur, 0)} €`;
+    summary.avgPricePerLiter != null ? `${t('avgShort')} ${fmtNum(summary.avgPricePerLiter, 3)} €/L` : '--';
+  els.statYearTotal.textContent = `${t('thisYear')} ${fmtNum(summary.yearEur, 0)} €`;
 
   const consPoints = enriched
     .filter((f) => f.litersPer100km != null && f.litersPer100km > 0 && f.litersPer100km < 50)
@@ -460,7 +528,7 @@ function renderStats(preEnriched, preSummary) {
     unit: 'L/100',
     decimals: 1,
     strokeColor: '#34C759',
-    emptyText: 'Χρειάζονται τουλάχιστον 2 υπολογισμοί κατανάλωσης.'
+    emptyText: t('chartNeedCons')
   });
 
   const pricePoints = enriched
@@ -472,15 +540,18 @@ function renderStats(preEnriched, preSummary) {
     unit: '€',
     decimals: 3,
     strokeColor: '#007AFF',
-    emptyText: 'Χρειάζονται τουλάχιστον 2 γεμίσματα για γράφημα τιμής.'
+    emptyText: t('chartNeedPrice')
   });
 
   const months = computeMonthlyBreakdown(enriched, 6);
-  renderBarChart(els.monthlyChart, months);
+  renderBarChart(els.monthlyChart, months, {
+    lang: getLang(),
+    emptyText: t('chartNoMonths')
+  });
 
   const stations = computeStationStats(enriched);
   if (stations.length === 0) {
-    els.stationsList.innerHTML = `<div class="empty-state">Καταχώρισε γεμίσματα με όνομα πρατηρίου για να δεις σύγκριση τιμών.</div>`;
+    els.stationsList.innerHTML = `<div class="empty-state">${escapeHtml(t('stationsEmpty'))}</div>`;
   } else {
     els.stationsList.innerHTML = stations
       .map(
@@ -489,14 +560,14 @@ function renderStats(preEnriched, preSummary) {
           <div>
             <div class="fillup-station">${escapeHtml(s.name)}</div>
             <div class="brand-tile-meta">${s.visits} ${
-          s.visits === 1 ? 'επίσκεψη' : 'επισκέψεις'
+          s.visits === 1 ? t('visitOne') : t('visitMany')
         } • ${fmtNum(s.totalEur, 0)} €${
           s.avgConsumption != null ? ` • ${fmtNum(s.avgConsumption, 1)} L/100km` : ''
         }</div>
           </div>
           <div style="text-align:right;">
             <strong>${fmtNum(s.avgPricePerLiter, 3)} €/L</strong>
-            <div class="brand-tile-meta">Τελ: ${fmtNum(s.lastPrice, 3)} €</div>
+            <div class="brand-tile-meta">${t('lastShort')} ${fmtNum(s.lastPrice, 3)} €</div>
           </div>
         </div>
       `
@@ -511,20 +582,24 @@ function renderVehiclesSettings() {
     .map((v) => {
       const count = state.fillups.filter((f) => f.vehicleId === v.id).length;
       const isActive = v.id === activeId;
+      const displayName = v.isUnconfigured && !v.make ? t('chooseVehicle') : v.name;
+      const subText = v.engine
+        ? `${v.engine} • ${translateBaseFuel(v.baseFuel)}`
+        : translateBaseFuel(v.baseFuel);
       return `
         <div class="ios-row">
           <div style="display:flex; align-items:center; gap:10px; min-width:0;">
             <div class="model-row-thumb">${renderCarMediaHtml(v)}</div>
             <div style="min-width:0;">
-              <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(v.name)}</strong>
-              <div class="brand-tile-meta">${escapeHtml(v.engine ? `${v.engine} • ${v.baseFuel}` : v.baseFuel)} • ${count} ${count === 1 ? 'γέμισμα' : 'γεμίσματα'}</div>
+              <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(displayName)}</strong>
+              <div class="brand-tile-meta">${escapeHtml(subText)} • ${count} ${count === 1 ? t('fillupOne') : t('fillupMany')}</div>
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
             ${
               isActive
-                ? `<span class="tag tag-green">Ενεργό</span>`
-                : `<button type="button" class="mini-btn" data-select-vehicle="${escapeHtml(v.id)}">Επιλογή</button>`
+                ? `<span class="tag tag-green">${escapeHtml(t('activeBadge'))}</span>`
+                : `<button type="button" class="mini-btn" data-select-vehicle="${escapeHtml(v.id)}">${escapeHtml(t('selectBtn'))}</button>`
             }
             ${
               state.vehicles.length > 1
@@ -542,9 +617,7 @@ function renderStationChips() {
   const recent = getRecentStations(state.fillups, 6);
   const combined = [...recent];
   for (const brand of POPULAR_STATIONS) {
-    if (
-      !combined.some((s) => s.toLocaleLowerCase('el-GR') === brand.toLocaleLowerCase('el-GR'))
-    ) {
+    if (!combined.some((s) => s.toLowerCase() === brand.toLowerCase())) {
       combined.push(brand);
     }
     if (combined.length >= 8) break;
@@ -564,15 +637,15 @@ function setKmMode(mode) {
     btn.classList.toggle('active', btn.dataset.kmMode === currentKmMode);
   });
   if (currentKmMode === 'odometer') {
-    els.kmFieldLabel.textContent = 'Χιλιόμετρα Κοντέρ (km)';
+    els.kmFieldLabel.textContent = t('odometerLabel');
     const summary = computeSummary(enrichFillups(getActiveFillups()));
     els.inputKm.placeholder =
       summary.latestOdometer != null
-        ? `Προηγούμενο: ${fmtInt(summary.latestOdometer)}`
-        : 'π.χ. 124580';
+        ? t('prevOdoPlaceholder', { odo: fmtInt(summary.latestOdometer) })
+        : '124580';
   } else {
-    els.kmFieldLabel.textContent = 'Χιλιόμετρα Διαδρομής (km)';
-    els.inputKm.placeholder = 'π.χ. 420';
+    els.kmFieldLabel.textContent = t('tripLabel');
+    els.inputKm.placeholder = '420';
   }
   updateKmHint();
 }
@@ -583,7 +656,9 @@ function updateFuelGradeUI(grade) {
   const labels = getGradeLabels(baseFuel);
 
   currentGrade = grade === 'Σούπερ' ? 'Σούπερ' : 'Απλό';
-  els.fuelGradeLabel.textContent = `Καύσιμο (${baseFuel})`;
+  els.fuelGradeLabel.textContent = t('fuelLabel', {
+    baseFuel: translateBaseFuel(baseFuel)
+  });
   els.gradeSimpleBtn.textContent = labels.simple;
   els.gradeSuperBtn.textContent = labels.super;
 
@@ -599,9 +674,9 @@ function updateLivePrice(source) {
 
   if (source === 'price') {
     if (ppl > 0 && eur > 0) {
-      els.inputLiters.value = (eur / ppl).toFixed(2).replace('.', ',');
+      els.inputLiters.value = (eur / ppl).toFixed(2);
     } else if (ppl > 0 && liters > 0) {
-      els.inputAmount.value = (liters * ppl).toFixed(2).replace('.', ',');
+      els.inputAmount.value = (liters * ppl).toFixed(2);
     }
   }
 
@@ -622,40 +697,41 @@ function updateKmHint() {
   const val = parseDecimal(els.inputKm.value);
   if (currentKmMode === 'trip') {
     els.kmHint.textContent =
-      val > 0
-        ? `Απόσταση διαδρομής: ${fmtInt(val)} km`
-        : 'Πόσα χιλιόμετρα έκανες από το προηγούμενο γέμισμα;';
+      val > 0 ? t('tripHintValue', { km: fmtInt(val) }) : t('tripHintEmpty');
     return;
   }
 
   const summary = computeSummary(enrichFillups(getActiveFillups()));
   if (summary.latestOdometer == null) {
-    els.kmHint.textContent = 'Βάλε τα συνολικά km του κοντέρ (προαιρετικό).';
+    els.kmHint.textContent = t('odoHintEmpty');
     return;
   }
 
   if (val > 0 && !els.editingId.value) {
     const diff = val - summary.latestOdometer;
     if (diff > 0) {
-      els.kmHint.textContent = `+${fmtInt(diff)} km από το προηγούμενο (${fmtInt(
-        summary.latestOdometer
-      )} km)`;
+      els.kmHint.textContent = t('odoHintDelta', {
+        diff: fmtInt(diff),
+        prev: fmtInt(summary.latestOdometer)
+      });
     } else if (diff < 0) {
-      els.kmHint.textContent = `Προσοχή: μικρότερο από το προηγούμενο (${fmtInt(
-        summary.latestOdometer
-      )} km)`;
+      els.kmHint.textContent = t('odoHintLower', {
+        prev: fmtInt(summary.latestOdometer)
+      });
     } else {
       els.kmHint.textContent = '';
     }
   } else {
-    els.kmHint.textContent = `Τελευταίο οδόμετρο: ${fmtInt(summary.latestOdometer)} km`;
+    els.kmHint.textContent = t('odoHintLast', {
+      prev: fmtInt(summary.latestOdometer)
+    });
   }
 }
 
 function prepareNewForm() {
   const vehicle = getActiveVehicle();
-  els.formTitle.textContent = 'Νέο Γέμισμα';
-  els.submitFillupBtn.textContent = 'Αποθήκευση';
+  els.formTitle.textContent = t('newFillupTitle');
+  els.submitFillupBtn.textContent = t('saveBtn');
   els.cancelEditBtn.classList.add('hidden');
   els.editingId.value = '';
   els.fillupForm.reset();
@@ -675,12 +751,12 @@ function startEditFillup(id) {
   if (!item) return;
 
   navigateTo('add');
-  els.formTitle.textContent = 'Επεξεργασία';
-  els.submitFillupBtn.textContent = 'Ενημέρωση';
+  els.formTitle.textContent = t('editFillupTitle');
+  els.submitFillupBtn.textContent = t('updateBtn');
   els.cancelEditBtn.classList.remove('hidden');
   els.editingId.value = item.id;
-  els.inputAmount.value = item.amountEur.toFixed(2).replace('.', ',');
-  els.inputLiters.value = item.liters.toFixed(2).replace('.', ',');
+  els.inputAmount.value = item.amountEur.toFixed(2);
+  els.inputLiters.value = item.liters.toFixed(2);
   els.inputPricePerLiter.value = '';
   els.inputStation.value = item.station || '';
   els.inputFullTank.checked = item.fullTank !== false;
@@ -711,15 +787,15 @@ async function handleFormSubmit(e) {
   const kmVal = parseDecimal(els.inputKm.value);
 
   if (!Number.isFinite(amountEur) || amountEur <= 0) {
-    showFormError('Βάλε έγκυρο ποσό σε ευρώ (π.χ. 45,00).');
+    showFormError(t('errAmount'));
     return;
   }
   if (!Number.isFinite(liters) || liters <= 0) {
-    showFormError('Βάλε έγκυρα λίτρα καυσίμου (π.χ. 25,50).');
+    showFormError(t('errLiters'));
     return;
   }
   if (!station) {
-    showFormError('Γράψε ή επίλεξε από ποιο πρατήριο έβαλες καύσιμο.');
+    showFormError(t('errStation'));
     return;
   }
 
@@ -767,7 +843,7 @@ async function handleFormSubmit(e) {
   els.editingId.value = '';
   renderAll();
   navigateTo('home');
-  showToast(editingId ? 'Το γέμισμα ενημερώθηκε!' : 'Αποθηκεύτηκε στη συσκευή!');
+  showToast(editingId ? t('entryUpdated') : t('entrySaved'));
 }
 
 function showFormError(msg) {
@@ -788,7 +864,7 @@ function downloadFile(content, filename, mimeType) {
 }
 
 /* =========================================================
-   REAL VEHICLE GARAGE & CAR CATALOG PICKER MODAL
+   REAL VEHICLE GARAGE & CAR CATALOG PICKER SHEET
    ========================================================= */
 
 function openVehicleModal(startStep = null) {
@@ -803,7 +879,7 @@ function openVehicleModal(startStep = null) {
     selectedEngineIdx: 0,
     customEngineName: '',
     customEngineFuel: 'Βενζίνη',
-    selectedColor: '#10b981',
+    selectedColor: '#007AFF',
     previewPhotoUrl: '',
     customPhotoDataUrl: ''
   };
@@ -821,8 +897,10 @@ function renderBrandSearchResultsHtml() {
     ${
       hasQuery && directModelMatches.length > 0
         ? `
-      <div class="field" style="margin-bottom: 12px;">
-        <label>Αποτελέσματα μοντέλων (${directModelMatches.length})</label>
+      <div style="margin-bottom: 12px;">
+        <div class="muted-label" style="margin-bottom: 6px;">${escapeHtml(
+          t('modelResultsCount', { count: directModelMatches.length })
+        )}</div>
         <div class="model-list">
           ${directModelMatches
             .slice(0, 18)
@@ -832,9 +910,11 @@ function renderBrandSearchResultsHtml() {
               <div class="model-row-thumb">${getCarIllustrationSvg(modelObj.body, brandObj.accent)}</div>
               <div style="flex:1; min-width:0;">
                 <div class="brand-tile-name">${escapeHtml(brandObj.brand)} ${escapeHtml(modelObj.name)}</div>
-                <div class="brand-tile-meta">${escapeHtml(BODY_LABELS[modelObj.body] || modelObj.body)} • ${modelObj.engines.length} κινητήρες</div>
+                <div class="brand-tile-meta">${escapeHtml(translateBody(modelObj.body))} • ${escapeHtml(
+                  t('enginesCount', { count: modelObj.engines.length })
+                )}</div>
               </div>
-              <span class="active-car-chevron">›</span>
+              <span class="ios-row-chevron">›</span>
             </button>
           `
             )
@@ -860,7 +940,7 @@ function renderBrandSearchResultsHtml() {
                 <span class="brand-monogram" style="background:${b.accent};">${badgeInner}</span>
                 <div style="min-width:0;">
                   <div class="brand-tile-name">${escapeHtml(b.brand)}</div>
-                  <div class="brand-tile-meta">${b.models.length} μοντέλα</div>
+                  <div class="brand-tile-meta">${escapeHtml(t('modelsCount', { count: b.models.length }))}</div>
                 </div>
               </button>
             `;
@@ -869,7 +949,7 @@ function renderBrandSearchResultsHtml() {
       </div>
     `
         : directModelMatches.length === 0
-        ? `<div class="empty-state">Δεν βρέθηκε μάρκα ή μοντέλο για «${escapeHtml(pickerState.brandSearch)}».</div>`
+        ? `<div class="empty-state">${escapeHtml(t('noCarFound', { query: pickerState.brandSearch }))}</div>`
         : ''
     }
   `;
@@ -878,7 +958,7 @@ function renderBrandSearchResultsHtml() {
 function renderModelSearchResultsHtml(brandObj) {
   const models = searchBrandModels(brandObj, pickerState.modelSearch);
   if (models.length === 0) {
-    return `<div class="empty-state">Δεν βρέθηκαν μοντέλα για «${escapeHtml(pickerState.modelSearch)}».</div>`;
+    return `<div class="empty-state">${escapeHtml(t('noModelFound', { query: pickerState.modelSearch }))}</div>`;
   }
   return models
     .map(
@@ -889,9 +969,11 @@ function renderModelSearchResultsHtml(brandObj) {
       </div>
       <div style="flex:1; min-width:0;">
         <div class="brand-tile-name">${escapeHtml(m.name)}</div>
-        <div class="brand-tile-meta">${escapeHtml(BODY_LABELS[m.body] || m.body)} • ${m.engines.length} κινητήρες</div>
+        <div class="brand-tile-meta">${escapeHtml(translateBody(m.body))} • ${escapeHtml(
+          t('enginesCount', { count: m.engines.length })
+        )}</div>
       </div>
-      <span class="active-car-chevron">›</span>
+      <span class="ios-row-chevron">›</span>
     </button>
   `
     )
@@ -902,7 +984,7 @@ function renderVehicleModal() {
   const step = pickerState.step;
 
   if (step === 'garage') {
-    els.vehicleModalTitle.textContent = 'Το Γκαράζ μου';
+    els.vehicleModalTitle.textContent = t('myGarage');
     els.pickerBackBtn.classList.add('hidden');
     const activeId = getActiveVehicle().id;
 
@@ -911,17 +993,21 @@ function renderVehicleModal() {
         ${state.vehicles
           .map((v) => {
             const isActive = v.id === activeId;
+            const displayName = v.isUnconfigured && !v.make ? t('chooseVehicle') : v.name;
+            const subText = v.engine
+              ? `${v.engine} • ${translateBaseFuel(v.baseFuel)}`
+              : translateBaseFuel(v.baseFuel);
             return `
               <div class="garage-card ${isActive ? 'is-active' : ''}">
                 <button type="button" class="garage-card-main" data-pick-vehicle="${escapeHtml(v.id)}">
                   <div class="model-row-thumb">${renderCarMediaHtml(v)}</div>
                   <div style="min-width:0; flex:1;">
-                    <div class="brand-tile-name">${escapeHtml(v.name)}</div>
-                    <div class="brand-tile-meta">${escapeHtml(v.engine ? `${v.engine} • ${v.baseFuel}` : v.baseFuel)}</div>
+                    <div class="brand-tile-name">${escapeHtml(displayName)}</div>
+                    <div class="brand-tile-meta">${escapeHtml(subText)}</div>
                   </div>
                   <span>${isActive ? '✓' : ''}</span>
                 </button>
-                <label class="mini-btn" title="Δική σου φωτογραφία" style="cursor:pointer;">
+                <label class="mini-btn" title="Photo" style="cursor:pointer;">
                   📷
                   <input type="file" accept="image/*" class="sr-only" data-garage-photo-id="${escapeHtml(v.id)}" />
                 </label>
@@ -936,22 +1022,22 @@ function renderVehicleModal() {
           .join('')}
       </div>
       <button type="button" class="ios-btn-primary" id="startAddCarBtn" style="margin-top: 12px;">
-        + Επιλογή Πραγματικού Αυτοκινήτου
+        ${escapeHtml(t('addRealVehicle'))}
       </button>
     `;
     return;
   }
 
   if (step === 'brands') {
-    els.vehicleModalTitle.textContent = 'Επίλεξε Όχημα';
+    els.vehicleModalTitle.textContent = t('chooseVehicle');
     const hasRealCar = state.vehicles.some((v) => !v.isUnconfigured);
     els.pickerBackBtn.classList.toggle('hidden', !hasRealCar);
 
     els.vehicleModalBody.innerHTML = `
-      <input type="search" class="picker-search" id="brandSearchInput" placeholder="Ψάξε μάρκα, μοντέλο ή κινητήρα (π.χ. fiat punto 1.3)..." value="${escapeHtml(pickerState.brandSearch)}" />
+      <input type="search" class="picker-search" id="brandSearchInput" placeholder="${escapeHtml(t('searchCarPlaceholder'))}" value="${escapeHtml(pickerState.brandSearch)}" />
       <div id="brandSearchResults">${renderBrandSearchResultsHtml()}</div>
       <button type="button" class="secondary-btn" id="openCustomCarBtn" style="width:100%; margin-top:12px;">
-        Δεν βρίσκεις το μοντέλο; Χειροκίνητη εισαγωγή
+        ${escapeHtml(t('customCarBtn'))}
       </button>
     `;
     return;
@@ -959,16 +1045,16 @@ function renderVehicleModal() {
 
   if (step === 'models') {
     const brandObj = pickerState.selectedBrand;
-    els.vehicleModalTitle.textContent = `${brandObj.brand} — Μοντέλο`;
+    els.vehicleModalTitle.textContent = t('modelStepTitle', { brand: brandObj.brand });
     els.pickerBackBtn.classList.remove('hidden');
 
     els.vehicleModalBody.innerHTML = `
-      <input type="search" class="picker-search" id="modelSearchInput" placeholder="Αναζήτηση μοντέλου ή κινητήρα ${escapeHtml(brandObj.brand)}..." value="${escapeHtml(pickerState.modelSearch)}" />
+      <input type="search" class="picker-search" id="modelSearchInput" placeholder="${escapeHtml(t('searchModelPlaceholder', { brand: brandObj.brand }))}" value="${escapeHtml(pickerState.modelSearch)}" />
       <div class="model-list" id="modelSearchResults">
         ${renderModelSearchResultsHtml(brandObj)}
       </div>
       <button type="button" class="secondary-btn" id="openCustomCarBtn" style="width:100%; margin-top:12px;">
-        Άλλο μοντέλο ${escapeHtml(brandObj.brand)} (Χειροκίνητα)
+        ${escapeHtml(t('otherBrandModelBtn', { brand: brandObj.brand }))}
       </button>
     `;
     return;
@@ -983,7 +1069,7 @@ function renderVehicleModal() {
     const selectedEngine =
       pickerState.selectedEngineIdx === -1
         ? {
-            name: pickerState.customEngineName || 'Άλλος κινητήρας',
+            name: pickerState.customEngineName || t('otherEngine'),
             fuel: pickerState.customEngineFuel
           }
         : modelObj.engines[pickerState.selectedEngineIdx] || modelObj.engines[0];
@@ -999,27 +1085,27 @@ function renderVehicleModal() {
         <div class="car-preview-photo" id="modalCarPreviewPhoto">${previewMedia}</div>
         <div style="min-width:0;">
           <div class="brand-tile-name">${escapeHtml(brandObj.brand)} ${escapeHtml(modelObj.name)}</div>
-          <div class="brand-tile-meta">${escapeHtml(BODY_LABELS[modelObj.body] || '')}</div>
+          <div class="brand-tile-meta">${escapeHtml(translateBody(modelObj.body))}</div>
           <div class="tag tag-green" style="display:inline-block; margin-top:6px;">
-            ${escapeHtml(selectedEngine.fuel)}
+            ${escapeHtml(translateBaseFuel(selectedEngine.fuel))}
           </div>
         </div>
       </div>
 
       <div class="photo-upload-row">
         <label class="secondary-btn file-btn">
-          📷 Δική μου φωτογραφία
+          ${escapeHtml(t('myPhotoBtn'))}
           <input type="file" id="customCarPhotoInput" accept="image/*" class="sr-only" />
         </label>
         ${
           pickerState.customPhotoDataUrl
-            ? `<button type="button" class="secondary-btn" id="resetCarPhotoBtn" style="flex:0 0 auto;">Επαναφορά</button>`
+            ? `<button type="button" class="secondary-btn" id="resetCarPhotoBtn" style="flex:0 0 auto;">${escapeHtml(t('resetBtn'))}</button>`
             : ''
         }
       </div>
 
       <div style="margin-bottom:10px;">
-        <div class="muted-label">Χρώμα</div>
+        <div class="muted-label">${escapeHtml(t('colorLabel'))}</div>
         <div class="color-swatches">
           ${CAR_COLORS.map(
             (c) =>
@@ -1031,7 +1117,7 @@ function renderVehicleModal() {
       </div>
 
       <div style="margin-bottom:12px;">
-        <div class="muted-label" style="margin-bottom:6px;">Επίλεξε Κινητήρα</div>
+        <div class="muted-label" style="margin-bottom:6px;">${escapeHtml(t('chooseEngineLabel'))}</div>
         <div class="engine-list">
           ${modelObj.engines
             .map(
@@ -1040,7 +1126,7 @@ function renderVehicleModal() {
               pickerState.selectedEngineIdx === idx ? 'selected' : ''
             }" data-pick-engine="${idx}">
               <span><strong>${escapeHtml(eng.name)}</strong></span>
-              <span class="tag">${escapeHtml(eng.fuel)}</span>
+              <span class="tag">${escapeHtml(translateBaseFuel(eng.fuel))}</span>
             </button>
           `
             )
@@ -1048,8 +1134,8 @@ function renderVehicleModal() {
           <button type="button" class="engine-row ${
             pickerState.selectedEngineIdx === -1 ? 'selected' : ''
           }" data-pick-engine="-1">
-            <span><strong>Άλλος κινητήρας</strong></span>
-            <span class="tag">Custom</span>
+            <span><strong>${escapeHtml(t('otherEngine'))}</strong></span>
+            <span class="tag">${escapeHtml(t('customTag'))}</span>
           </button>
         </div>
       </div>
@@ -1059,15 +1145,15 @@ function renderVehicleModal() {
           ? `
         <div class="ios-group" style="margin-bottom:12px;">
           <div class="ios-field-row">
-            <label for="customEngName">Κινητήρας</label>
-            <input type="text" id="customEngName" placeholder="π.χ. 1.6 Turbo" value="${escapeHtml(pickerState.customEngineName)}" />
+            <label for="customEngName">${escapeHtml(t('engineInputLabel'))}</label>
+            <input type="text" id="customEngName" placeholder="e.g. 1.6 Turbo" value="${escapeHtml(pickerState.customEngineName)}" />
           </div>
           <div class="ios-row">
-            <label class="ios-row-label" for="customEngFuel">Καύσιμο</label>
+            <label class="ios-row-label" for="customEngFuel">${escapeHtml(t('fuelInputLabel'))}</label>
             <select id="customEngFuel" class="ios-select">
-              <option value="Βενζίνη" ${pickerState.customEngineFuel === 'Βενζίνη' ? 'selected' : ''}>Βενζίνη</option>
-              <option value="Diesel" ${pickerState.customEngineFuel === 'Diesel' ? 'selected' : ''}>Diesel</option>
-              <option value="LPG" ${pickerState.customEngineFuel === 'LPG' ? 'selected' : ''}>LPG</option>
+              <option value="Βενζίνη" ${pickerState.customEngineFuel === 'Βενζίνη' ? 'selected' : ''}>${escapeHtml(t('basePetrol'))}</option>
+              <option value="Diesel" ${pickerState.customEngineFuel === 'Diesel' ? 'selected' : ''}>${escapeHtml(t('baseDiesel'))}</option>
+              <option value="LPG" ${pickerState.customEngineFuel === 'LPG' ? 'selected' : ''}>${escapeHtml(t('baseLpg'))}</option>
             </select>
           </div>
         </div>
@@ -1076,19 +1162,19 @@ function renderVehicleModal() {
       }
 
       <button type="button" class="ios-btn-primary" id="confirmSaveCarBtn">
-        Αποθήκευση Οχήματος
+        ${escapeHtml(t('saveVehicleBtn'))}
       </button>
     `;
     return;
   }
 
   if (step === 'custom') {
-    els.vehicleModalTitle.textContent = 'Προσθήκη Άλλου Οχήματος';
+    els.vehicleModalTitle.textContent = t('addCustomVehicleTitle');
     els.pickerBackBtn.classList.remove('hidden');
     const prefillBrand = pickerState.selectedBrand ? pickerState.selectedBrand.brand : '';
     const customSvg = getCarIllustrationSvg('hatchback', '#007AFF');
     const customPreview = pickerState.customPhotoDataUrl
-      ? `<img src="${escapeHtml(pickerState.customPhotoDataUrl)}" alt="Προεπισκόπηση" />`
+      ? `<img src="${escapeHtml(pickerState.customPhotoDataUrl)}" alt="Preview" />`
       : customSvg;
 
     els.vehicleModalBody.innerHTML = `
@@ -1097,34 +1183,34 @@ function renderVehicleModal() {
           <div class="car-preview-photo">${customPreview}</div>
           <div class="photo-upload-row" style="margin:0; flex:1;">
             <label class="secondary-btn file-btn">
-              📷 Δική μου φωτογραφία
+              ${escapeHtml(t('myPhotoBtn'))}
               <input type="file" id="customCarPhotoInput" accept="image/*" class="sr-only" />
             </label>
           </div>
         </div>
         <div class="ios-group">
           <div class="ios-field-row">
-            <label for="customMakeInput">Μάρκα *</label>
-            <input type="text" id="customMakeInput" placeholder="π.χ. Alfa Romeo" value="${escapeHtml(prefillBrand)}" required />
+            <label for="customMakeInput">${escapeHtml(t('makeRequired'))}</label>
+            <input type="text" id="customMakeInput" placeholder="e.g. Alfa Romeo" value="${escapeHtml(prefillBrand)}" required />
           </div>
           <div class="ios-field-row">
-            <label for="customModelInput">Μοντέλο *</label>
-            <input type="text" id="customModelInput" placeholder="π.χ. 147" required />
+            <label for="customModelInput">${escapeHtml(t('modelRequired'))}</label>
+            <input type="text" id="customModelInput" placeholder="e.g. 147" required />
           </div>
           <div class="ios-field-row">
-            <label for="customEngineInput">Κινητήρας *</label>
-            <input type="text" id="customEngineInput" placeholder="π.χ. 1.6 Twin Spark" required />
+            <label for="customEngineInput">${escapeHtml(t('engineRequired'))}</label>
+            <input type="text" id="customEngineInput" placeholder="e.g. 1.6 Twin Spark" required />
           </div>
         </div>
         <div style="margin-bottom:14px;">
-          <div class="muted-label" style="margin-bottom:6px;">Καύσιμο Οχήματος</div>
+          <div class="muted-label" style="margin-bottom:6px;">${escapeHtml(t('vehicleFuelLabel'))}</div>
           <div class="pill-group" style="grid-template-columns: repeat(3, 1fr);">
-            <button type="button" class="pill-btn ${pickerState.customEngineFuel === 'Βενζίνη' ? 'active' : ''}" data-custom-fuel="Βενζίνη">Βενζίνη</button>
-            <button type="button" class="pill-btn ${pickerState.customEngineFuel === 'Diesel' ? 'active' : ''}" data-custom-fuel="Diesel">Diesel</button>
-            <button type="button" class="pill-btn ${pickerState.customEngineFuel === 'LPG' ? 'active' : ''}" data-custom-fuel="LPG">LPG</button>
+            <button type="button" class="pill-btn ${pickerState.customEngineFuel === 'Βενζίνη' ? 'active' : ''}" data-custom-fuel="Βενζίνη">${escapeHtml(t('basePetrol'))}</button>
+            <button type="button" class="pill-btn ${pickerState.customEngineFuel === 'Diesel' ? 'active' : ''}" data-custom-fuel="Diesel">${escapeHtml(t('baseDiesel'))}</button>
+            <button type="button" class="pill-btn ${pickerState.customEngineFuel === 'LPG' ? 'active' : ''}" data-custom-fuel="LPG">${escapeHtml(t('baseLpg'))}</button>
           </div>
         </div>
-        <button type="submit" class="ios-btn-primary">Αποθήκευση Οχήματος</button>
+        <button type="submit" class="ios-btn-primary">${escapeHtml(t('saveVehicleBtn'))}</button>
       </form>
     `;
   }
@@ -1142,7 +1228,6 @@ async function saveChosenVehicle({
   const fullName = `${make} ${model}`.trim();
   const active = getActiveVehicle();
 
-  // If the only existing vehicle is the blank placeholder, replace it cleanly
   if (state.vehicles.length === 1 && active.isUnconfigured) {
     Object.assign(active, {
       name: fullName,
@@ -1181,79 +1266,7 @@ async function saveChosenVehicle({
   if (currentView === 'add') {
     updateFuelGradeUI(getActiveVehicle().defaultGrade || 'Απλό');
   }
-  showToast(`Ενεργό όχημα: ${fullName}`);
-}
-
-function createDemoFillups(vehicle) {
-  const now = new Date();
-  const daysAgo = (d) => new Date(now.getTime() - d * 86400000).toISOString();
-  const baseFuel = vehicle.baseFuel || 'Βενζίνη';
-  return [
-    {
-      id: generateId('fill'),
-      vehicleId: vehicle.id,
-      date: daysAgo(45),
-      amountEur: 55.2,
-      liters: 30.0,
-      pricePerLiter: 1.84,
-      station: 'Shell Κηφισίας',
-      fuelType: formatFuelDisplay(baseFuel, 'Απλό'),
-      fuelGrade: 'Απλό',
-      kmMode: 'odometer',
-      odometerKm: 123500,
-      tripKm: null,
-      fullTank: true,
-      notes: 'Πρώτο φουλ'
-    },
-    {
-      id: generateId('fill'),
-      vehicleId: vehicle.id,
-      date: daysAgo(31),
-      amountEur: 52.78,
-      liters: 29.0,
-      pricePerLiter: 1.82,
-      station: 'EKO Λ. Βουλιαγμένης',
-      fuelType: formatFuelDisplay(baseFuel, 'Απλό'),
-      fuelGrade: 'Απλό',
-      kmMode: 'odometer',
-      odometerKm: 123920,
-      tripKm: null,
-      fullTank: true,
-      notes: ''
-    },
-    {
-      id: generateId('fill'),
-      vehicleId: vehicle.id,
-      date: daysAgo(18),
-      amountEur: 49.56,
-      liters: 28.0,
-      pricePerLiter: 1.77,
-      station: 'Aegean Μεσογείων',
-      fuelType: formatFuelDisplay(baseFuel, 'Σούπερ'),
-      fuelGrade: 'Σούπερ',
-      kmMode: 'odometer',
-      odometerKm: 124345,
-      tripKm: null,
-      fullTank: true,
-      notes: 'Καλύτερη τιμή'
-    },
-    {
-      id: generateId('fill'),
-      vehicleId: vehicle.id,
-      date: daysAgo(5),
-      amountEur: 54.6,
-      liters: 30.0,
-      pricePerLiter: 1.82,
-      station: 'Shell Κηφισίας',
-      fuelType: formatFuelDisplay(baseFuel, 'Απλό'),
-      fuelGrade: 'Απλό',
-      kmMode: 'odometer',
-      odometerKm: 124790,
-      tripKm: null,
-      fullTank: true,
-      notes: 'Εθνική οδός'
-    }
-  ];
+  showToast(t('vehicleActiveToast', { name: fullName }));
 }
 
 function bindEvents() {
@@ -1290,6 +1303,14 @@ function bindEvents() {
       return;
     }
 
+    const langBtn = e.target.closest('[data-lang]');
+    if (langBtn) {
+      state.settings.lang = langBtn.dataset.lang === 'el' ? 'el' : 'en';
+      state = await saveState(state);
+      renderAll();
+      return;
+    }
+
     const editBtn = e.target.closest('[data-edit-id]');
     if (editBtn) {
       startEditFillup(editBtn.dataset.editId);
@@ -1298,11 +1319,11 @@ function bindEvents() {
 
     const delBtn = e.target.closest('[data-delete-id]');
     if (delBtn) {
-      if (confirm('Να διαγραφεί αυτή η καταχώριση;')) {
+      if (confirm(t('confirmDeleteEntry'))) {
         state.fillups = state.fillups.filter((f) => f.id !== delBtn.dataset.deleteId);
         state = await saveState(state);
         renderAll();
-        showToast('Η καταχώριση διαγράφηκε.');
+        showToast(t('entryDeleted'));
       }
       return;
     }
@@ -1317,7 +1338,7 @@ function bindEvents() {
       if (currentView === 'add') {
         updateFuelGradeUI(getActiveVehicle().defaultGrade || 'Απλό');
       }
-      showToast(`Όχημα: ${getActiveVehicle().name}`);
+      showToast(t('vehicleSwitchedToast', { name: getActiveVehicle().name }));
       return;
     }
 
@@ -1325,7 +1346,7 @@ function bindEvents() {
     if (delVeh) {
       const id = delVeh.dataset.deleteVehicle;
       if (state.vehicles.length <= 1) return;
-      if (confirm('Να διαγραφεί το όχημα και όλα τα γεμίσματά του;')) {
+      if (confirm(t('confirmDeleteVehicle'))) {
         state.vehicles = state.vehicles.filter((v) => v.id !== id);
         state.fillups = state.fillups.filter((f) => f.vehicleId !== id);
         if (state.settings.activeVehicleId === id) {
@@ -1336,12 +1357,11 @@ function bindEvents() {
         if (!els.vehicleModal.classList.contains('hidden')) {
           renderVehicleModal();
         }
-        showToast('Το όχημα διαγράφηκε.');
+        showToast(t('vehicleDeleted'));
       }
       return;
     }
 
-    // Modal Picker Clicks
     if (e.target.id === 'startAddCarBtn') {
       pickerState.step = 'brands';
       renderVehicleModal();
@@ -1367,7 +1387,7 @@ function bindEvents() {
           modelObj.engines,
           pickerState.brandSearch
         );
-        pickerState.selectedColor = brandObj.accent || '#10b981';
+        pickerState.selectedColor = brandObj.accent || '#007AFF';
         pickerState.previewPhotoUrl = '';
         pickerState.customPhotoDataUrl = '';
         pickerState.step = 'engine';
@@ -1413,12 +1433,11 @@ function bindEvents() {
         pickerState.selectedModel?.engines,
         pickerState.modelSearch || pickerState.brandSearch
       );
-      pickerState.selectedColor = brandObj.accent || '#10b981';
+      pickerState.selectedColor = brandObj.accent || '#007AFF';
       pickerState.previewPhotoUrl = '';
       pickerState.step = 'engine';
       renderVehicleModal();
 
-      // Fetch real Wikipedia car photo asynchronously when online
       fetchCarPhoto(brandObj.brand, modelName).then((url) => {
         if (
           url &&
@@ -1482,7 +1501,7 @@ function bindEvents() {
       if (pickerState.selectedEngineIdx === -1) {
         const inputName = document.getElementById('customEngName')?.value.trim();
         const selFuel = document.getElementById('customEngFuel')?.value;
-        engineName = inputName || 'Άλλος κινητήρας';
+        engineName = inputName || t('otherEngine');
         baseFuel = selFuel || 'Βενζίνη';
       } else {
         const eng = modelObj.engines[pickerState.selectedEngineIdx] || modelObj.engines[0];
@@ -1502,7 +1521,6 @@ function bindEvents() {
     }
   });
 
-  // Modal delegated inputs & forms
   els.vehicleModalBody.addEventListener('input', (e) => {
     if (e.target.id === 'brandSearchInput') {
       pickerState.brandSearch = e.target.value;
@@ -1529,9 +1547,9 @@ function bindEvents() {
       try {
         pickerState.customPhotoDataUrl = await compressImageToDataUrl(file);
         renderVehicleModal();
-        showToast('Η φωτογραφία προστέθηκε!');
+        showToast(t('photoAdded'));
       } catch (err) {
-        showToast(err.message || 'Αποτυχία φόρτωσης φωτογραφίας.');
+        showToast(err.message || t('photoLoadFailed'));
       }
     } else if (e.target.dataset.garagePhotoId) {
       const vehId = e.target.dataset.garagePhotoId;
@@ -1545,10 +1563,10 @@ function bindEvents() {
           state = await saveState(state);
           renderAll();
           renderVehicleModal();
-          showToast('Η φωτογραφία του οχήματος ενημερώθηκε!');
+          showToast(t('vehiclePhotoUpdated'));
         }
       } catch (err) {
-        showToast(err.message || 'Αποτυχία φόρτωσης φωτογραφίας.');
+        showToast(err.message || t('photoLoadFailed'));
       }
     }
   });
@@ -1568,7 +1586,7 @@ function bindEvents() {
         engine,
         baseFuel: pickerState.customEngineFuel,
         bodyType: 'hatchback',
-        color: '#10b981',
+        color: '#007AFF',
         imageUrl: photo
       });
     }
@@ -1599,151 +1617,144 @@ function bindEvents() {
   els.historySearch.addEventListener('input', () => renderHistory());
   els.historyGradeFilter.addEventListener('change', () => renderHistory());
 
-let ocrCropState = {
-  img: null,
-  objUrl: '',
-  polarity: 'auto',
-  rect: { x: 0.15, y: 0.35, w: 0.7, h: 0.28 }
-};
+  let ocrCropState = {
+    img: null,
+    objUrl: '',
+    polarity: 'auto',
+    rect: { x: 0.15, y: 0.35, w: 0.7, h: 0.28 }
+  };
 
-function applyCropRectStyles() {
-  const r = ocrCropState.rect;
-  els.ocrCropRect.style.left = `${(r.x * 100).toFixed(2)}%`;
-  els.ocrCropRect.style.top = `${(r.y * 100).toFixed(2)}%`;
-  els.ocrCropRect.style.width = `${(r.w * 100).toFixed(2)}%`;
-  els.ocrCropRect.style.height = `${(r.h * 100).toFixed(2)}%`;
-}
-
-function openOcrCropModalWithImage(img, srcUrl) {
-  ocrCropState.img = img;
-  ocrCropState.objUrl = srcUrl;
-  // Default box centered nicely; if image is very wide/short (already cropped), cover most of it
-  const isWideStrip = img.width / img.height > 2.1;
-  ocrCropState.rect = isWideStrip
-    ? { x: 0.06, y: 0.1, w: 0.88, h: 0.8 }
-    : { x: 0.16, y: 0.36, w: 0.68, h: 0.28 };
-  els.ocrCropImg.src = srcUrl;
-  els.ocrCropStatus.textContent = '';
-  els.runOcrCropBtn.disabled = false;
-  els.runOcrCropBtn.textContent = 'Ανάγνωση Χιλιομέτρων';
-  applyCropRectStyles();
-  els.ocrCropModal.classList.remove('hidden');
-}
-
-async function runOcrOnCurrentCrop() {
-  if (!ocrCropState.img) return;
-  els.runOcrCropBtn.disabled = true;
-  els.ocrCropStatus.textContent = 'Ανάγνωση...';
-
-  const summary = computeSummary(enrichFillups(getActiveFillups()));
-  try {
-    const res = await recognizeOdometerFromRegion(
-      ocrCropState.img,
-      ocrCropState.rect,
-      {
-        lastOdometer: summary.latestOdometer,
-        mode: currentKmMode,
-        polarity: ocrCropState.polarity,
-        onProgress: (msg) => {
-          els.ocrCropStatus.textContent = msg;
-        }
-      }
-    );
-
-    els.ocrPreviewBox.classList.remove('hidden');
-    if (res.previewDataUrl) {
-      els.ocrPreviewImg.src = res.previewDataUrl;
-    }
-
-    if (res.bestValue != null) {
-      els.inputKm.value = String(res.bestValue);
-      updateKmHint();
-      els.ocrStatusText.textContent = `Εντοπίστηκαν: ${fmtInt(res.bestValue)} km`;
-      els.ocrCandidateChips.innerHTML = res.candidates
-        .map(
-          (n) =>
-            `<button type="button" class="chip-btn" data-ocr-pick="${n}">${fmtNum(
-              n,
-              Number.isInteger(n) ? 0 : 1
-            )} km</button>`
-        )
-        .join('');
-      els.ocrCropModal.classList.add('hidden');
-      showToast(`Οδόμετρο: ${fmtInt(res.bestValue)} km`);
-    } else {
-      els.ocrCropStatus.textContent =
-        'Δεν διαβάστηκε καθαρά αριθμός. Κάνε πιο σφιχτή περικοπή γύρω από τα ψηφία ή άλλαξε τύπο οθόνης.';
-    }
-  } catch (err) {
-    els.ocrCropStatus.textContent =
-      err.message || 'Αδυναμία ανάγνωσης. Γράψε τα χλμ χειροκίνητα.';
-  } finally {
-    els.runOcrCropBtn.disabled = false;
-    els.runOcrCropBtn.textContent = 'Ανάγνωση Χιλιομέτρων';
+  function applyCropRectStyles() {
+    const r = ocrCropState.rect;
+    els.ocrCropRect.style.left = `${(r.x * 100).toFixed(2)}%`;
+    els.ocrCropRect.style.top = `${(r.y * 100).toFixed(2)}%`;
+    els.ocrCropRect.style.width = `${(r.w * 100).toFixed(2)}%`;
+    els.ocrCropRect.style.height = `${(r.h * 100).toFixed(2)}%`;
   }
-}
 
-function bindCropInteractions() {
-  let dragMode = null; // 'move' | 'resize'
-  let startX = 0;
-  let startY = 0;
-  let startRect = null;
-
-  const beginDrag = (mode, e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    dragMode = mode;
-    startX = e.clientX;
-    startY = e.clientY;
-    startRect = { ...ocrCropState.rect };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-
-  els.ocrCropRect.addEventListener('pointerdown', (e) => {
-    if (e.target === els.ocrCropHandle) return;
-    beginDrag('move', e);
-  });
-
-  els.ocrCropHandle.addEventListener('pointerdown', (e) => {
-    beginDrag('resize', e);
-  });
-
-  const onMove = (e) => {
-    if (!dragMode || !startRect) return;
-    const stageRect = els.ocrCropStage.getBoundingClientRect();
-    if (stageRect.width <= 0 || stageRect.height <= 0) return;
-
-    const dx = (e.clientX - startX) / stageRect.width;
-    const dy = (e.clientY - startY) / stageRect.height;
-
-    if (dragMode === 'move') {
-      const nx = Math.min(1 - startRect.w, Math.max(0, startRect.x + dx));
-      const ny = Math.min(1 - startRect.h, Math.max(0, startRect.y + dy));
-      ocrCropState.rect.x = nx;
-      ocrCropState.rect.y = ny;
-    } else if (dragMode === 'resize') {
-      const nw = Math.min(1 - startRect.x, Math.max(0.14, startRect.w + dx));
-      const nh = Math.min(1 - startRect.y, Math.max(0.08, startRect.h + dy));
-      ocrCropState.rect.w = nw;
-      ocrCropState.rect.h = nh;
-    }
+  function openOcrCropModalWithImage(img, srcUrl) {
+    ocrCropState.img = img;
+    ocrCropState.objUrl = srcUrl;
+    const isWideStrip = img.width / img.height > 2.1;
+    ocrCropState.rect = isWideStrip
+      ? { x: 0.06, y: 0.1, w: 0.88, h: 0.8 }
+      : { x: 0.16, y: 0.36, w: 0.68, h: 0.28 };
+    els.ocrCropImg.src = srcUrl;
+    els.ocrCropStatus.textContent = '';
+    els.runOcrCropBtn.disabled = false;
+    els.runOcrCropBtn.textContent = t('readOdometerBtn');
     applyCropRectStyles();
-  };
+    els.ocrCropModal.classList.remove('hidden');
+  }
 
-  const endDrag = () => {
-    dragMode = null;
-    startRect = null;
-  };
+  async function runOcrOnCurrentCrop() {
+    if (!ocrCropState.img) return;
+    els.runOcrCropBtn.disabled = true;
+    els.ocrCropStatus.textContent = t('readingStatus');
 
-  els.ocrCropRect.addEventListener('pointermove', onMove);
-  els.ocrCropHandle.addEventListener('pointermove', onMove);
-  els.ocrCropRect.addEventListener('pointerup', endDrag);
-  els.ocrCropRect.addEventListener('pointercancel', endDrag);
-  els.ocrCropHandle.addEventListener('pointerup', endDrag);
-  els.ocrCropHandle.addEventListener('pointercancel', endDrag);
-}
+    const summary = computeSummary(enrichFillups(getActiveFillups()));
+    try {
+      const res = await recognizeOdometerFromRegion(
+        ocrCropState.img,
+        ocrCropState.rect,
+        {
+          lastOdometer: summary.latestOdometer,
+          mode: currentKmMode,
+          polarity: ocrCropState.polarity,
+          onProgress: (msg) => {
+            els.ocrCropStatus.textContent = msg;
+          }
+        }
+      );
 
-bindCropInteractions();
+      els.ocrPreviewBox.classList.remove('hidden');
+      if (res.previewDataUrl) {
+        els.ocrPreviewImg.src = res.previewDataUrl;
+      }
+
+      if (res.bestValue != null) {
+        els.inputKm.value = String(res.bestValue);
+        updateKmHint();
+        els.ocrStatusText.textContent = `${t('detectedPrefix')} ${fmtInt(res.bestValue)} km`;
+        els.ocrCandidateChips.innerHTML = res.candidates
+          .map(
+            (n) =>
+              `<button type="button" class="chip-btn" data-ocr-pick="${n}">${fmtNum(
+                n,
+                Number.isInteger(n) ? 0 : 1
+              )} km</button>`
+          )
+          .join('');
+        els.ocrCropModal.classList.add('hidden');
+        showToast(t('odoToast', { km: fmtInt(res.bestValue) }));
+      } else {
+        els.ocrCropStatus.textContent = t('odoNotFound');
+      }
+    } catch (err) {
+      els.ocrCropStatus.textContent = err.message || t('odoReadFailed');
+    } finally {
+      els.runOcrCropBtn.disabled = false;
+      els.runOcrCropBtn.textContent = t('readOdometerBtn');
+    }
+  }
+
+  function bindCropInteractions() {
+    let dragMode = null;
+    let startX = 0;
+    let startY = 0;
+    let startRect = null;
+
+    const beginDrag = (mode, e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragMode = mode;
+      startX = e.clientX;
+      startY = e.clientY;
+      startRect = { ...ocrCropState.rect };
+      e.currentTarget.setPointerCapture(e.pointerId);
+    };
+
+    els.ocrCropRect.addEventListener('pointerdown', (e) => {
+      if (e.target === els.ocrCropHandle) return;
+      beginDrag('move', e);
+    });
+
+    els.ocrCropHandle.addEventListener('pointerdown', (e) => {
+      beginDrag('resize', e);
+    });
+
+    const onMove = (e) => {
+      if (!dragMode || !startRect) return;
+      const stageRect = els.ocrCropStage.getBoundingClientRect();
+      if (stageRect.width <= 0 || stageRect.height <= 0) return;
+
+      const dx = (e.clientX - startX) / stageRect.width;
+      const dy = (e.clientY - startY) / stageRect.height;
+
+      if (dragMode === 'move') {
+        ocrCropState.rect.x = Math.min(1 - startRect.w, Math.max(0, startRect.x + dx));
+        ocrCropState.rect.y = Math.min(1 - startRect.h, Math.max(0, startRect.y + dy));
+      } else if (dragMode === 'resize') {
+        ocrCropState.rect.w = Math.min(1 - startRect.x, Math.max(0.14, startRect.w + dx));
+        ocrCropState.rect.h = Math.min(1 - startRect.y, Math.max(0.08, startRect.h + dy));
+      }
+      applyCropRectStyles();
+    };
+
+    const endDrag = () => {
+      dragMode = null;
+      startRect = null;
+    };
+
+    els.ocrCropRect.addEventListener('pointermove', onMove);
+    els.ocrCropHandle.addEventListener('pointermove', onMove);
+    els.ocrCropRect.addEventListener('pointerup', endDrag);
+    els.ocrCropRect.addEventListener('pointercancel', endDrag);
+    els.ocrCropHandle.addEventListener('pointerup', endDrag);
+    els.ocrCropHandle.addEventListener('pointercancel', endDrag);
+  }
+
+  bindCropInteractions();
 
   els.odometerCameraInput.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
@@ -1757,7 +1768,7 @@ bindCropInteractions();
       const img = await readFileAsImage(file);
       openOcrCropModalWithImage(img, dataUrl);
     } catch (err) {
-      showToast(err.message || 'Αποτυχία φόρτωσης φωτογραφίας.');
+      showToast(err.message || t('photoLoadFailed'));
     } finally {
       e.target.value = '';
     }
@@ -1818,16 +1829,16 @@ bindCropInteractions();
   els.exportJsonBtn.addEventListener('click', () => {
     const json = buildExportJSON(state);
     const dateStr = new Date().toISOString().slice(0, 10);
-    downloadFile(json, `kausima-backup-${dateStr}.json`, 'application/json');
-    showToast('Το backup JSON κατέβηκε!');
+    downloadFile(json, `fuellog-backup-${dateStr}.json`, 'application/json');
+    showToast(t('jsonDownloaded'));
   });
 
   els.exportCsvBtn.addEventListener('click', () => {
     const enriched = enrichFillups(state.fillups);
     const csv = buildExportCSV(enriched, state.vehicles);
     const dateStr = new Date().toISOString().slice(0, 10);
-    downloadFile(csv, `kausima-${dateStr}.csv`, 'text/csv;charset=utf-8');
-    showToast('Το αρχείο CSV κατέβηκε!');
+    downloadFile(csv, `fuellog-${dateStr}.csv`, 'text/csv;charset=utf-8');
+    showToast(t('csvDownloaded'));
   });
 
   els.importJsonInput.addEventListener('change', async (e) => {
@@ -1836,38 +1847,15 @@ bindCropInteractions();
     try {
       const text = await file.text();
       const imported = parseImportJSON(text);
-      if (
-        confirm(
-          `Βρέθηκαν ${imported.fillups.length} καταχωρίσεις. Να αντικατασταθούν τα τρέχοντα δεδομένα;`
-        )
-      ) {
+      if (confirm(t('confirmRestore', { count: imported.fillups.length }))) {
         state = await saveState(imported);
         renderAll();
-        showToast('Τα δεδομένα επαναφέρθηκαν!');
+        showToast(t('dataRestored'));
       }
     } catch (err) {
-      alert(err.message || 'Αποτυχία ανάγνωσης αρχείου.');
+      alert(err.message || t('invalidBackup'));
     } finally {
       e.target.value = '';
-    }
-  });
-
-  els.loadDemoBtn.addEventListener('click', async () => {
-    const veh = getActiveVehicle();
-    const demos = createDemoFillups(veh);
-    state.fillups.push(...demos);
-    state = await saveState(state);
-    renderAll();
-    navigateTo('home');
-    showToast('Προστέθηκαν 4 δείγματα γεμισμάτων!');
-  });
-
-  els.clearDataBtn.addEventListener('click', async () => {
-    if (confirm('Θέλεις σίγουρα να διαγράψεις ΟΛΑ τα δεδομένα;')) {
-      localStorage.removeItem('fuellog_state_v1');
-      state = await saveState({});
-      renderAll();
-      showToast('Όλα τα δεδομένα διαγράφηκαν.');
     }
   });
 
@@ -1889,7 +1877,6 @@ async function registerSW() {
 async function init() {
   state = await loadState();
   bindEvents();
-  updateOnlineBadge();
   renderAll();
   prepareNewForm();
   registerSW();

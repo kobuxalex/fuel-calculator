@@ -1,20 +1,20 @@
 {
-  "name": "Καύσιμα — Ημερολόγιο Ανεφοδιασμού",
-  "short_name": "Καύσιμα",
-  "description": "Καταγραφή καυσίμων, λίτρων, πρατηρίων και κατανάλωσης offline στο iPhone και στον υπολογιστή.",
+  "name": "FuelLog — Fuel & Consumption Tracker",
+  "short_name": "FuelLog",
+  "description": "Offline-first fuel, odometer, and consumption tracker for iPhone and Web.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b1120",
-  "theme_color": "#0b1120",
-  "lang": "el",
+  "background_color": "#F2F2F7",
+  "theme_color": "#F2F2F7",
+  "lang": "en",
   "icons": [
     {
       "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "./icons/icon-512.png",

@@ -1,9 +1,10 @@
-const CACHE_NAME = 'fuellog-v12';
+const CACHE_NAME = 'fuellog-v13';
 const APP_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './manifest.webmanifest',
+  './js/i18n.js',
   './js/db.js',
   './js/cars-db.js',
   './js/ocr.js',

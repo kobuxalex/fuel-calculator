@@ -2,15 +2,16 @@
  * Zero-dependency SVG chart renderers for offline mobile usage.
  */
 
-const MONTH_NAMES_GR = [
-  'Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μαΐ', 'Ιουν',
-  'Ιουλ', 'Αυγ', 'Σεπ', 'Οκτ', 'Νοε', 'Δεκ'
-];
+const MONTH_NAMES = {
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  el: ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μαΐ', 'Ιουν', 'Ιουλ', 'Αυγ', 'Σεπ', 'Οκτ', 'Νοε', 'Δεκ']
+};
 
-function formatMonthLabel(ym) {
+function formatMonthLabel(ym, lang = 'en') {
   const [, m] = ym.split('-');
   const idx = Number(m) - 1;
-  return MONTH_NAMES_GR[idx] || ym;
+  const list = MONTH_NAMES[lang] || MONTH_NAMES.en;
+  return list[idx] || ym;
 }
 
 function formatShortDate(iso) {
@@ -25,8 +26,8 @@ export function renderLineChart(container, points, options = {}) {
   const {
     unit = '',
     decimals = 2,
-    strokeColor = '#10b981',
-    emptyText = 'Χρειάζονται τουλάχιστον 2 καταχωρίσεις για γράφημα.'
+    strokeColor = '#007AFF',
+    emptyText = 'Need at least 2 entries for chart.'
   } = options;
 
   if (!points || points.length < 2) {
@@ -103,10 +104,10 @@ export function renderLineChart(container, points, options = {}) {
   const lastLabel = `${last.value.toFixed(decimals)} ${unit}`;
 
   container.innerHTML = `
-    <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="Γράφημα">
+    <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="Chart">
       <defs>
         <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.32" />
+          <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.28" />
           <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0" />
         </linearGradient>
       </defs>
@@ -120,10 +121,10 @@ export function renderLineChart(container, points, options = {}) {
   `;
 }
 
-export function renderBarChart(container, months) {
+export function renderBarChart(container, months, { lang = 'en', emptyText = 'No monthly data yet.' } = {}) {
   if (!container) return;
   if (!months || months.length === 0) {
-    container.innerHTML = `<div class="chart-empty">Δεν υπάρχουν ακόμα μηνιαία δεδομένα.</div>`;
+    container.innerHTML = `<div class="chart-empty">${emptyText}</div>`;
     return;
   }
 
@@ -149,14 +150,14 @@ export function renderBarChart(container, months) {
         <g>
           <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" rx="6" class="chart-bar" />
           <text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(12, y - 5).toFixed(1)}" text-anchor="middle" class="chart-bar-val">${Math.round(m.totalEur)}€</text>
-          <text x="${(x + barW / 2).toFixed(1)}" y="${height - 8}" text-anchor="middle" class="chart-axis">${formatMonthLabel(m.key)}</text>
+          <text x="${(x + barW / 2).toFixed(1)}" y="${height - 8}" text-anchor="middle" class="chart-axis">${formatMonthLabel(m.key, lang)}</text>
         </g>
       `;
     })
     .join('');
 
   container.innerHTML = `
-    <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="Μηνιαία έξοδα">
+    <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="Monthly spend">
       ${bars}
     </svg>
   `;

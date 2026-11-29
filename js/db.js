@@ -4,13 +4,13 @@ const LS_MIRROR_KEY = 'fuellog_state_v1';
 
 const DEFAULT_VEHICLE = {
   id: 'veh-default',
-  name: 'Επίλεξε Όχημα',
+  name: 'Choose Vehicle',
   make: '',
   model: '',
   engine: '',
   baseFuel: 'Βενζίνη',
   bodyType: 'hatchback',
-  color: '#10b981',
+  color: '#007AFF',
   imageUrl: '',
   defaultGrade: 'Απλό',
   defaultKmMode: 'odometer',
@@ -24,6 +24,7 @@ const DEFAULT_STATE = {
   settings: {
     activeVehicleId: DEFAULT_VEHICLE.id,
     theme: 'auto',
+    lang: 'en',
     iosHintDismissed: false
   }
 };
@@ -139,6 +140,7 @@ export function normalizeState(raw) {
       theme: ['auto', 'dark', 'light'].includes(raw.settings.theme)
         ? raw.settings.theme
         : 'auto',
+      lang: raw.settings.lang === 'el' ? 'el' : 'en',
       iosHintDismissed: Boolean(raw.settings.iosHintDismissed)
     };
   }
