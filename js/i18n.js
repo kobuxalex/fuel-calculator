@@ -131,8 +131,6 @@ export const TRANSLATIONS = {
     clearAllData: 'Delete All Data',
     confirmClearAllData: 'Delete ALL vehicles and fill-ups? This action cannot be undone.',
     allDataCleared: 'All data deleted.',
-    settingsFooter:
-      'All data is stored locally on your device and works 100% offline. To install on iPhone: Safari → Share (⎋) → Add to Home Screen.',
     jsonDownloaded: 'Backup JSON downloaded!',
     csvDownloaded: 'CSV file downloaded!',
     confirmRestore: 'Found {count} fill-ups. Replace current data?',
@@ -333,8 +331,6 @@ export const TRANSLATIONS = {
     clearAllData: 'Διαγραφή Όλων των Δεδομένων',
     confirmClearAllData: 'Να διαγραφούν ΟΛΑ τα οχήματα και τα γεμίσματα; Η ενέργεια δεν αναιρείται.',
     allDataCleared: 'Όλα τα δεδομένα διαγράφηκαν.',
-    settingsFooter:
-      'Όλα τα δεδομένα αποθηκεύονται τοπικά στο iPhone σου και λειτουργούν 100% offline. Για εγκατάσταση: Safari → Κοινοποίηση (⎋) → Προσθήκη στην Οθόνη Αφετηρίας.',
     jsonDownloaded: 'Το backup JSON κατέβηκε!',
     csvDownloaded: 'Το αρχείο CSV κατέβηκε!',
     confirmRestore: 'Βρέθηκαν {count} καταχωρίσεις. Να αντικατασταθούν τα τρέχοντα δεδομένα;',
