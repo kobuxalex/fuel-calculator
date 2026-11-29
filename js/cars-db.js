@@ -974,11 +974,62 @@ const GREEK_TO_LATIN = {
   ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'y', φ: 'f', χ: 'ch', ψ: 'ps', ω: 'o'
 };
 
+const GREEK_PHONETIC_ALIASES = {
+  φιατ: 'fiat',
+  πουντο: 'punto',
+  παντα: 'panda',
+  πεζο: 'peugeot',
+  ρενο: 'renault',
+  ρενω: 'renault',
+  σιτροεν: 'citroen',
+  τογιοτα: 'toyota',
+  γιαρις: 'yaris',
+  κορολα: 'corolla',
+  χουνται: 'hyundai',
+  μερσεντες: 'mercedes',
+  αουντι: 'audi',
+  σκοντα: 'skoda',
+  σεατ: 'seat',
+  κουπρα: 'cupra',
+  ντατσια: 'dacia',
+  ντοτζ: 'dodge',
+  φολκσβαγκεν: 'volkswagen',
+  γκολφ: 'golf',
+  πολο: 'polo',
+  αλφα: 'alfa',
+  ρομεο: 'romeo',
+  μιτο: 'mito',
+  τζουλιετα: 'giulietta',
+  βολβο: 'volvo',
+  τζιπ: 'jeep',
+  σουζουκι: 'suzuki',
+  μιτσουμπισι: 'mitsubishi',
+  σουμπαρου: 'subaru',
+  σμαρτ: 'smart',
+  λαδα: 'lada',
+  σεβρολετ: 'chevrolet',
+  κια: 'kia',
+  οπελ: 'opel',
+  κορσα: 'corsa',
+  αστρα: 'astra',
+  φορντ: 'ford',
+  φιεστα: 'fiesta',
+  φοκους: 'focus',
+  νισαν: 'nissan',
+  μαζντα: 'mazda',
+  χοντα: 'honda',
+  μινι: 'mini',
+  πορσε: 'porsche',
+  λαντσια: 'lancia'
+};
+
 export function normalizeCarText(str) {
   let s = String(str || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
+
+  s = s.replace(/[α-ωάέήίόύώϊϋΐΰς]+/g, (word) => GREEK_PHONETIC_ALIASES[word] || word);
 
   // Common Greek digraphs & phonetic brand mappings before single-letter transliteration
   s = s
@@ -986,7 +1037,7 @@ export function normalizeCarText(str) {
     .replace(/ντ/g, 'd')
     .replace(/μπ/g, 'b')
     .replace(/γκ/g, 'g')
-    .replace(/ου/g, 'ou')
+    .replace(/ου/g, 'u')
     .replace(/αι/g, 'e')
     .replace(/ει/g, 'i')
     .replace(/οι/g, 'i')
