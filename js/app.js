@@ -19,7 +19,10 @@ import {
   CAR_COLORS,
   BODY_LABELS,
   getCarIllustrationSvg,
-  fetchCarPhoto
+  fetchCarPhoto,
+  searchCarCatalog,
+  searchBrandModels,
+  findBestEngineIndex
 } from './cars-db.js';
 import {
   compressImageToDataUrl,
@@ -817,6 +820,89 @@ function openVehicleModal(startStep = null) {
   renderVehicleModal();
 }
 
+function renderBrandSearchResultsHtml() {
+  const { brands: filteredBrands, models: directModelMatches } = searchCarCatalog(
+    pickerState.brandSearch
+  );
+  const hasQuery = pickerState.brandSearch.trim().length > 0;
+
+  return `
+    ${
+      hasQuery && directModelMatches.length > 0
+        ? `
+      <div class="field" style="margin-bottom: 12px;">
+        <label>Αποτελέσματα μοντέλων (${directModelMatches.length})</label>
+        <div class="model-list">
+          ${directModelMatches
+            .slice(0, 18)
+            .map(
+              ({ brandObj, modelObj }) => `
+            <button type="button" class="model-row" data-direct-brand="${escapeHtml(brandObj.brand)}" data-direct-model="${escapeHtml(modelObj.name)}">
+              <div class="model-row-thumb">${getCarIllustrationSvg(modelObj.body, brandObj.accent)}</div>
+              <div style="flex:1; min-width:0;">
+                <div class="brand-tile-name">${escapeHtml(brandObj.brand)} ${escapeHtml(modelObj.name)}</div>
+                <div class="brand-tile-meta">${escapeHtml(BODY_LABELS[modelObj.body] || modelObj.body)} • ${modelObj.engines.length} κινητήρες</div>
+              </div>
+              <span class="active-car-chevron">›</span>
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      </div>
+    `
+        : ''
+    }
+    ${
+      filteredBrands.length > 0
+        ? `
+      <div class="brand-grid">
+        ${filteredBrands
+          .map((b) => {
+            const initials = b.brand.slice(0, 2).toUpperCase();
+            return `
+              <button type="button" class="brand-tile" data-pick-brand="${escapeHtml(b.brand)}">
+                <span class="brand-monogram" style="background:${b.accent};">${escapeHtml(initials)}</span>
+                <div style="min-width:0;">
+                  <div class="brand-tile-name">${escapeHtml(b.brand)}</div>
+                  <div class="brand-tile-meta">${b.models.length} μοντέλα</div>
+                </div>
+              </button>
+            `;
+          })
+          .join('')}
+      </div>
+    `
+        : directModelMatches.length === 0
+        ? `<div class="empty-state">Δεν βρέθηκε μάρκα ή μοντέλο για «${escapeHtml(pickerState.brandSearch)}».</div>`
+        : ''
+    }
+  `;
+}
+
+function renderModelSearchResultsHtml(brandObj) {
+  const models = searchBrandModels(brandObj, pickerState.modelSearch);
+  if (models.length === 0) {
+    return `<div class="empty-state">Δεν βρέθηκαν μοντέλα για «${escapeHtml(pickerState.modelSearch)}».</div>`;
+  }
+  return models
+    .map(
+      (m) => `
+    <button type="button" class="model-row" data-pick-model="${escapeHtml(m.name)}">
+      <div class="model-row-thumb">
+        ${getCarIllustrationSvg(m.body, brandObj.accent)}
+      </div>
+      <div style="flex:1; min-width:0;">
+        <div class="brand-tile-name">${escapeHtml(m.name)}</div>
+        <div class="brand-tile-meta">${escapeHtml(BODY_LABELS[m.body] || m.body)} • ${m.engines.length} κινητήρες</div>
+      </div>
+      <span class="active-car-chevron">›</span>
+    </button>
+  `
+    )
+    .join('');
+}
+
 function renderVehicleModal() {
   const step = pickerState.step;
 
@@ -866,75 +952,9 @@ function renderVehicleModal() {
     const hasRealCar = state.vehicles.some((v) => !v.isUnconfigured);
     els.pickerBackBtn.classList.toggle('hidden', !hasRealCar);
 
-    const q = pickerState.brandSearch.trim().toLocaleLowerCase('el-GR');
-    const filteredBrands = CAR_CATALOG.filter((b) =>
-      `${b.brand} ${b.country}`.toLocaleLowerCase('el-GR').includes(q)
-    );
-
-    const directModelMatches = [];
-    if (q.length >= 2) {
-      for (const b of CAR_CATALOG) {
-        for (const m of b.models) {
-          const hay = `${b.brand} ${m.name} ${m.engines.map((e) => e.name).join(' ')}`.toLocaleLowerCase('el-GR');
-          if (hay.includes(q)) {
-            directModelMatches.push({ brandObj: b, modelObj: m });
-          }
-        }
-      }
-    }
-
     els.vehicleModalBody.innerHTML = `
-      <input type="search" class="picker-search" id="brandSearchInput" placeholder="Αναζήτηση μάρκας ή μοντέλου (π.χ. Punto Evo, Yaris)..." value="${escapeHtml(pickerState.brandSearch)}" />
-      ${
-        directModelMatches.length > 0
-          ? `
-        <div class="field" style="margin-bottom: 12px;">
-          <label>Άμεσα αποτελέσματα μοντέλων (${directModelMatches.length})</label>
-          <div class="model-list">
-            ${directModelMatches
-              .slice(0, 14)
-              .map(
-                ({ brandObj, modelObj }) => `
-              <button type="button" class="model-row" data-direct-brand="${escapeHtml(brandObj.brand)}" data-direct-model="${escapeHtml(modelObj.name)}">
-                <div class="model-row-thumb">${getCarIllustrationSvg(modelObj.body, brandObj.accent)}</div>
-                <div style="flex:1; min-width:0;">
-                  <div class="brand-tile-name">${escapeHtml(brandObj.brand)} ${escapeHtml(modelObj.name)}</div>
-                  <div class="brand-tile-meta">${escapeHtml(BODY_LABELS[modelObj.body] || modelObj.body)} • ${modelObj.engines.length} κινητήρες</div>
-                </div>
-                <span class="active-car-chevron">›</span>
-              </button>
-            `
-              )
-              .join('')}
-          </div>
-        </div>
-      `
-          : ''
-      }
-      ${
-        filteredBrands.length > 0
-          ? `
-        <div class="brand-grid">
-          ${filteredBrands
-            .map((b) => {
-              const initials = b.brand.slice(0, 2).toUpperCase();
-              return `
-                <button type="button" class="brand-tile" data-pick-brand="${escapeHtml(b.brand)}">
-                  <span class="brand-monogram" style="background:${b.accent};">${escapeHtml(initials)}</span>
-                  <div style="min-width:0;">
-                    <div class="brand-tile-name">${escapeHtml(b.brand)}</div>
-                    <div class="brand-tile-meta">${b.models.length} μοντέλα</div>
-                  </div>
-                </button>
-              `;
-            })
-            .join('')}
-        </div>
-      `
-          : directModelMatches.length === 0
-          ? `<div class="empty-state">Δεν βρέθηκε μάρκα ή μοντέλο για «${escapeHtml(pickerState.brandSearch)}».</div>`
-          : ''
-      }
+      <input type="search" class="picker-search" id="brandSearchInput" placeholder="Ψάξε μάρκα, μοντέλο ή κινητήρα (π.χ. fiat punto 1.3)..." value="${escapeHtml(pickerState.brandSearch)}" />
+      <div id="brandSearchResults">${renderBrandSearchResultsHtml()}</div>
       <button type="button" class="secondary-btn" id="openCustomCarBtn" style="width:100%; margin-top:12px;">
         Δεν βρίσκεις το μοντέλο; Χειροκίνητη εισαγωγή
       </button>
@@ -947,30 +967,10 @@ function renderVehicleModal() {
     els.vehicleModalTitle.textContent = `${brandObj.brand} — Μοντέλο`;
     els.pickerBackBtn.classList.remove('hidden');
 
-    const q = pickerState.modelSearch.trim().toLocaleLowerCase('el-GR');
-    const models = brandObj.models.filter((m) =>
-      m.name.toLocaleLowerCase('el-GR').includes(q)
-    );
-
     els.vehicleModalBody.innerHTML = `
-      <input type="search" class="picker-search" id="modelSearchInput" placeholder="Αναζήτηση μοντέλου ${escapeHtml(brandObj.brand)}..." value="${escapeHtml(pickerState.modelSearch)}" />
-      <div class="model-list">
-        ${models
-          .map(
-            (m) => `
-          <button type="button" class="model-row" data-pick-model="${escapeHtml(m.name)}">
-            <div class="model-row-thumb">
-              ${getCarIllustrationSvg(m.body, brandObj.accent)}
-            </div>
-            <div style="flex:1; min-width:0;">
-              <div class="brand-tile-name">${escapeHtml(m.name)}</div>
-              <div class="brand-tile-meta">${escapeHtml(BODY_LABELS[m.body] || m.body)} • ${m.engines.length} κινητήρες</div>
-            </div>
-            <span class="active-car-chevron">›</span>
-          </button>
-        `
-          )
-          .join('')}
+      <input type="search" class="picker-search" id="modelSearchInput" placeholder="Αναζήτηση μοντέλου ή κινητήρα ${escapeHtml(brandObj.brand)}..." value="${escapeHtml(pickerState.modelSearch)}" />
+      <div class="model-list" id="modelSearchResults">
+        ${renderModelSearchResultsHtml(brandObj)}
       </div>
       <button type="button" class="secondary-btn" id="openCustomCarBtn" style="width:100%; margin-top:12px;">
         Άλλο μοντέλο ${escapeHtml(brandObj.brand)} (Χειροκίνητα)
@@ -1366,7 +1366,10 @@ function bindEvents() {
       if (brandObj && modelObj) {
         pickerState.selectedBrand = brandObj;
         pickerState.selectedModel = modelObj;
-        pickerState.selectedEngineIdx = 0;
+        pickerState.selectedEngineIdx = findBestEngineIndex(
+          modelObj.engines,
+          pickerState.brandSearch
+        );
         pickerState.selectedColor = brandObj.accent || '#10b981';
         pickerState.previewPhotoUrl = '';
         pickerState.customPhotoDataUrl = '';
@@ -1409,7 +1412,10 @@ function bindEvents() {
       const modelName = modelRow.dataset.pickModel;
       const brandObj = pickerState.selectedBrand;
       pickerState.selectedModel = brandObj.models.find((m) => m.name === modelName) || null;
-      pickerState.selectedEngineIdx = 0;
+      pickerState.selectedEngineIdx = findBestEngineIndex(
+        pickerState.selectedModel?.engines,
+        pickerState.modelSearch || pickerState.brandSearch
+      );
       pickerState.selectedColor = brandObj.accent || '#10b981';
       pickerState.previewPhotoUrl = '';
       pickerState.step = 'engine';
@@ -1503,21 +1509,13 @@ function bindEvents() {
   els.vehicleModalBody.addEventListener('input', (e) => {
     if (e.target.id === 'brandSearchInput') {
       pickerState.brandSearch = e.target.value;
-      const pos = e.target.selectionStart;
-      renderVehicleModal();
-      const inp = document.getElementById('brandSearchInput');
-      if (inp) {
-        inp.focus();
-        inp.setSelectionRange(pos, pos);
-      }
+      const box = document.getElementById('brandSearchResults');
+      if (box) box.innerHTML = renderBrandSearchResultsHtml();
     } else if (e.target.id === 'modelSearchInput') {
       pickerState.modelSearch = e.target.value;
-      const pos = e.target.selectionStart;
-      renderVehicleModal();
-      const inp = document.getElementById('modelSearchInput');
-      if (inp) {
-        inp.focus();
-        inp.setSelectionRange(pos, pos);
+      const box = document.getElementById('modelSearchResults');
+      if (box && pickerState.selectedBrand) {
+        box.innerHTML = renderModelSearchResultsHtml(pickerState.selectedBrand);
       }
     } else if (e.target.id === 'customEngName') {
       pickerState.customEngineName = e.target.value;

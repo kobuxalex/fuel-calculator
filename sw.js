@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fuellog-v7';
+const CACHE_NAME = 'fuellog-v8';
 const APP_ASSETS = [
   './',
   './index.html',

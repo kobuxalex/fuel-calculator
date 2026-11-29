@@ -967,3 +967,173 @@ export async function fetchCarPhoto(make, model) {
     return '';
   }
 }
+
+const GREEK_TO_LATIN = {
+  α: 'a', β: 'b', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th',
+  ι: 'i', κ: 'k', λ: 'l', μ: 'm', ν: 'n', ξ: 'x', ο: 'o', π: 'p',
+  ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'y', φ: 'f', χ: 'ch', ψ: 'ps', ω: 'o'
+};
+
+export function normalizeCarText(str) {
+  let s = String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+  // Common Greek digraphs & phonetic brand mappings before single-letter transliteration
+  s = s
+    .replace(/τζ/g, 'j')
+    .replace(/ντ/g, 'd')
+    .replace(/μπ/g, 'b')
+    .replace(/γκ/g, 'g')
+    .replace(/ου/g, 'ou')
+    .replace(/αι/g, 'e')
+    .replace(/ει/g, 'i')
+    .replace(/οι/g, 'i')
+    .replace(/αυ/g, 'av')
+    .replace(/ευ/g, 'ev');
+
+  s = s.replace(/[α-ωάέήίόύώϊϋΐΰς]/g, (ch) => GREEK_TO_LATIN[ch] || ch);
+  return s.replace(/[/\\\-_(),]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function editDistance(a, b) {
+  if (a === b) return 0;
+  const la = a.length;
+  const lb = b.length;
+  if (Math.abs(la - lb) > 2) return 99;
+  const prev = Array.from({ length: lb + 1 }, (_, j) => j);
+  for (let i = 1; i <= la; i++) {
+    let curr = [i];
+    for (let j = 1; j <= lb; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+    }
+    for (let j = 0; j <= lb; j++) prev[j] = curr[j];
+  }
+  return prev[lb];
+}
+
+function scoreTokenAgainstWords(token, fullHaystack, words) {
+  if (!token) return 0;
+  if (words.some((w) => w === token)) return 30;
+  if (words.some((w) => w.startsWith(token))) return 22;
+  if (fullHaystack.includes(token)) return 16;
+
+  // Fuzzy match for typos on alphabetic tokens >= 4 chars
+  if (token.length >= 4 && !/^\d/.test(token)) {
+    const maxDist = token.length >= 6 ? 2 : 1;
+    for (const w of words) {
+      if (w.length < 3) continue;
+      if (editDistance(token, w) <= maxDist) return 10;
+    }
+  }
+  return 0;
+}
+
+export function searchCarCatalog(query) {
+  const normQ = normalizeCarText(query);
+  if (!normQ) {
+    return { brands: CAR_CATALOG, models: [] };
+  }
+
+  const tokens = normQ.split(' ').filter(Boolean);
+  const scoredBrands = [];
+  const scoredModels = [];
+
+  for (const b of CAR_CATALOG) {
+    const brandHay = normalizeCarText(`${b.brand} ${b.country}`);
+    const brandWords = brandHay.split(' ');
+    let brandScore = 0;
+    let brandAllMatch = true;
+    for (const t of tokens) {
+      const ts = scoreTokenAgainstWords(t, brandHay, brandWords);
+      if (ts === 0) {
+        brandAllMatch = false;
+        break;
+      }
+      brandScore += ts;
+    }
+    if (brandAllMatch) {
+      scoredBrands.push({ brandObj: b, score: brandScore });
+    }
+
+    for (const m of b.models) {
+      const enginesText = m.engines.map((e) => `${e.name} ${e.fuel}`).join(' ');
+      const modelPrimaryHay = normalizeCarText(`${b.brand} ${m.name} ${BODY_LABELS[m.body] || ''}`);
+      const fullHay = normalizeCarText(`${b.brand} ${m.name} ${BODY_LABELS[m.body] || ''} ${enginesText}`);
+      const fullWords = fullHay.split(' ');
+
+      let totalScore = 0;
+      let allMatch = true;
+      for (const t of tokens) {
+        const ts = scoreTokenAgainstWords(t, fullHay, fullWords);
+        if (ts === 0) {
+          allMatch = false;
+          break;
+        }
+        // Bonus if the token matches brand/model name rather than only engine
+        const primaryBonus = modelPrimaryHay.includes(t) ? 10 : 0;
+        totalScore += ts + primaryBonus;
+      }
+
+      if (allMatch) {
+        scoredModels.push({ brandObj: b, modelObj: m, score: totalScore });
+      }
+    }
+  }
+
+  scoredBrands.sort((a, b) => b.score - a.score);
+  scoredModels.sort((a, b) => b.score - a.score);
+
+  return {
+    brands: scoredBrands.map((x) => x.brandObj),
+    models: scoredModels.map((x) => ({ brandObj: x.brandObj, modelObj: x.modelObj }))
+  };
+}
+
+export function searchBrandModels(brandObj, query) {
+  const normQ = normalizeCarText(query);
+  if (!normQ) return brandObj.models;
+  const tokens = normQ.split(' ').filter(Boolean);
+
+  return brandObj.models
+    .map((m) => {
+      const hay = normalizeCarText(
+        `${m.name} ${BODY_LABELS[m.body] || ''} ${m.engines.map((e) => `${e.name} ${e.fuel}`).join(' ')}`
+      );
+      const words = hay.split(' ');
+      let score = 0;
+      for (const t of tokens) {
+        const ts = scoreTokenAgainstWords(t, hay, words);
+        if (ts === 0) return null;
+        score += ts;
+      }
+      return { m, score };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score)
+    .map((x) => x.m);
+}
+
+export function findBestEngineIndex(engines, query) {
+  const normQ = normalizeCarText(query);
+  if (!normQ || !engines || engines.length === 0) return 0;
+  const tokens = normQ.split(' ').filter(Boolean);
+
+  let bestIdx = 0;
+  let bestScore = 0;
+  engines.forEach((eng, idx) => {
+    const hay = normalizeCarText(`${eng.name} ${eng.fuel}`);
+    const words = hay.split(' ');
+    let score = 0;
+    for (const t of tokens) {
+      score += scoreTokenAgainstWords(t, hay, words);
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestIdx = idx;
+    }
+  });
+  return bestIdx;
+}
