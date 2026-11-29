@@ -67,13 +67,9 @@ const els = {
   heroMeta: document.getElementById('heroMeta'),
   quickAddBtn: document.getElementById('quickAddBtn'),
   kpiMonthEur: document.getElementById('kpiMonthEur'),
-  kpiMonthCount: document.getElementById('kpiMonthCount'),
-  kpiMonthLiters: document.getElementById('kpiMonthLiters'),
-  kpiMonthKm: document.getElementById('kpiMonthKm'),
+  kpiMonthSummary: document.getElementById('kpiMonthSummary'),
   kpiAvgPrice: document.getElementById('kpiAvgPrice'),
-  kpiTotalLiters: document.getElementById('kpiTotalLiters'),
   kpiLastOdo: document.getElementById('kpiLastOdo'),
-  kpiTotalEur: document.getElementById('kpiTotalEur'),
   recentList: document.getElementById('recentList'),
 
   // Form
@@ -98,18 +94,21 @@ const els = {
   closeOcrBox: document.getElementById('closeOcrBox'),
   kmHint: document.getElementById('kmHint'),
   fuelGradeLabel: document.getElementById('fuelGradeLabel'),
-  formChangeCarBtn: document.getElementById('formChangeCarBtn'),
   fuelGradeGroup: document.getElementById('fuelGradeGroup'),
   gradeSimpleBtn: document.getElementById('gradeSimpleBtn'),
   gradeSuperBtn: document.getElementById('gradeSuperBtn'),
+  moreOptionsDetails: document.getElementById('moreOptionsDetails'),
   inputFullTank: document.getElementById('inputFullTank'),
   inputDate: document.getElementById('inputDate'),
   inputNotes: document.getElementById('inputNotes'),
   formError: document.getElementById('formError'),
   submitFillupBtn: document.getElementById('submitFillupBtn'),
 
-  // History
+  // History & Stats
   historyCount: document.getElementById('historyCount'),
+  archiveSegment: document.getElementById('archiveSegment'),
+  archiveListPane: document.getElementById('archiveListPane'),
+  archiveStatsPane: document.getElementById('archiveStatsPane'),
   historySearch: document.getElementById('historySearch'),
   historyGradeFilter: document.getElementById('historyGradeFilter'),
   historyList: document.getElementById('historyList'),
@@ -254,8 +253,8 @@ function applyTheme(theme) {
 
 function updateOnlineBadge() {
   const online = navigator.onLine;
-  els.offlineStatus.textContent = online ? 'Offline Ready' : 'Λειτουργία Offline';
-  els.offlineStatus.classList.toggle('is-offline', !online);
+  els.offlineStatus.textContent = 'Offline';
+  els.offlineStatus.classList.toggle('hidden', online);
 }
 
 function checkIosBanner() {
@@ -284,32 +283,32 @@ function navigateTo(viewName) {
   if (viewName === 'add' && !els.editingId.value) {
     prepareNewForm();
   }
-  if (viewName === 'stats') {
+  if (viewName === 'history' && !els.archiveStatsPane.classList.contains('hidden')) {
     renderStats();
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderFillupCard(item, { compact = false } = {}) {
-  const badges = [];
+  const tags = [];
   if (item.pricePerLiter > 0) {
-    badges.push(`<span class="badge">${fmtNum(item.pricePerLiter, 3)} €/L</span>`);
+    tags.push(`<span class="tag">${fmtNum(item.pricePerLiter, 3)} €/L</span>`);
   }
   if (item.distanceKm != null && item.distanceKm > 0) {
-    badges.push(`<span class="badge">+${fmtInt(item.distanceKm)} km</span>`);
+    tags.push(`<span class="tag">+${fmtInt(item.distanceKm)} km</span>`);
   }
   if (item.odometerKm != null) {
-    badges.push(`<span class="badge">Κοντέρ: ${fmtInt(item.odometerKm)} km</span>`);
+    tags.push(`<span class="tag">${fmtInt(item.odometerKm)} km</span>`);
   }
   if (item.litersPer100km != null && item.litersPer100km > 0) {
-    badges.push(
-      `<span class="badge badge-accent">${fmtNum(item.litersPer100km, 1)} L/100km</span>`
+    tags.push(
+      `<span class="tag tag-green">${fmtNum(item.litersPer100km, 1)} L/100km</span>`
     );
   }
   if (!item.fullTank) {
-    badges.push(`<span class="badge">Μερικό</span>`);
+    tags.push(`<span class="tag">Μερικό</span>`);
   }
-  badges.push(`<span class="badge">${escapeHtml(item.fuelType)}</span>`);
+  tags.push(`<span class="tag">${escapeHtml(item.fuelType)}</span>`);
 
   const actionsHtml = compact
     ? ''
@@ -321,19 +320,17 @@ function renderFillupCard(item, { compact = false } = {}) {
     `;
 
   return `
-    <article class="fillup-card">
+    <article class="fillup-row">
       <div class="fillup-top">
-        <div>
-          <div class="fillup-station">${escapeHtml(item.station || 'Χωρίς πρατήριο')}</div>
-          <div class="fillup-date">${fmtDate(item.date)}</div>
-        </div>
-        <div class="fillup-amount">
-          <div class="fillup-eur">${fmtNum(item.amountEur, 2)} €</div>
-          <div class="fillup-liters">${fmtNum(item.liters, 2)} L</div>
-        </div>
+        <span class="fillup-station">${escapeHtml(item.station || 'Χωρίς πρατήριο')}</span>
+        <span class="fillup-eur">${fmtNum(item.amountEur, 2)} €</span>
       </div>
-      <div class="fillup-badges">${badges.join('')}</div>
-      ${item.notes ? `<div class="fillup-notes">${escapeHtml(item.notes)}</div>` : ''}
+      <div class="fillup-sub">
+        <span>${fmtDate(item.date)}</span>
+        <span>${fmtNum(item.liters, 2)} L</span>
+      </div>
+      <div class="fillup-meta-row">${tags.join('')}</div>
+      ${item.notes ? `<div class="fillup-sub" style="margin-top:4px;">${escapeHtml(item.notes)}</div>` : ''}
       ${actionsHtml}
     </article>
   `;
@@ -376,11 +373,11 @@ function renderAll() {
   const summary = computeSummary(enriched);
 
   if (summary.avgConsumption != null) {
-    els.heroConsumption.innerHTML = `${fmtNum(summary.avgConsumption, 1)} <small>L/100km</small>`;
+    els.heroConsumption.innerHTML = `${fmtNum(summary.avgConsumption, 1)} <small>L/100</small>`;
     els.heroCostPer100.textContent =
       summary.avgCostPer100km != null ? `${fmtNum(summary.avgCostPer100km, 2)} €` : '-- €';
   } else {
-    els.heroConsumption.innerHTML = `-- <small>L/100km</small>`;
+    els.heroConsumption.innerHTML = `-- <small>L/100</small>`;
     els.heroCostPer100.textContent = '-- €';
   }
 
@@ -392,29 +389,23 @@ function renderAll() {
     els.heroMeta.textContent = `Τελευταίο φουλ (${l.station}): ${fmtNum(
       l.litersPer100km,
       1
-    )} L/100km • ${fmtInt(summary.totalDistanceKm)} km καταγεγραμμένα`;
+    )} L/100km • ${fmtInt(summary.totalDistanceKm)} km`;
   } else {
     els.heroMeta.textContent = `${summary.count} ${
       summary.count === 1 ? 'καταχώριση' : 'καταχωρίσεις'
-    } — βάλε 2 γεμίσματα με οδόμετρο ή χλμ διαδρομής για κατανάλωση.`;
+    } — βάλε 2 γεμίσματα με χιλιόμετρα για κατανάλωση.`;
   }
 
   els.kpiMonthEur.textContent = `${fmtNum(summary.monthEur, 2)} €`;
-  els.kpiMonthCount.textContent = `${summary.monthCount} ${
-    summary.monthCount === 1 ? 'γέμισμα' : 'γεμίσματα'
-  }`;
-  els.kpiMonthLiters.textContent = `${fmtNum(summary.monthLiters, 1)} L`;
-  els.kpiMonthKm.textContent = `${fmtInt(summary.monthKm)} km`;
+  els.kpiMonthSummary.textContent = `${fmtNum(summary.monthLiters, 1)} L • ${fmtInt(summary.monthKm)} km`;
   els.kpiAvgPrice.textContent =
     summary.avgPricePerLiter != null ? `${fmtNum(summary.avgPricePerLiter, 3)} €/L` : '-- €/L';
-  els.kpiTotalLiters.textContent = `Σύνολο: ${fmtNum(summary.totalLiters, 0)} L`;
   els.kpiLastOdo.textContent =
     summary.latestOdometer != null ? `${fmtInt(summary.latestOdometer)} km` : '-- km';
-  els.kpiTotalEur.textContent = `Σύνολο: ${fmtNum(summary.totalEur, 0)} €`;
 
   const recent = [...enriched].reverse().slice(0, 3);
   if (recent.length === 0) {
-    els.recentList.innerHTML = `<div class="empty-state">Δεν υπάρχουν ακόμα καταχωρίσεις για αυτό το όχημα.</div>`;
+    els.recentList.innerHTML = `<div class="empty-state">Δεν υπάρχουν ακόμα καταχωρίσεις.</div>`;
   } else {
     els.recentList.innerHTML = recent
       .map((item) => renderFillupCard(item, { compact: true }))
@@ -423,7 +414,7 @@ function renderAll() {
 
   renderHistory(enriched);
   renderVehiclesSettings();
-  if (currentView === 'stats') {
+  if (currentView === 'history' && !els.archiveStatsPane.classList.contains('hidden')) {
     renderStats(enriched, summary);
   }
 }
@@ -469,7 +460,7 @@ function renderStats(preEnriched, preSummary) {
   renderLineChart(els.consumptionChart, consPoints, {
     unit: 'L/100',
     decimals: 1,
-    strokeColor: '#10b981',
+    strokeColor: '#34C759',
     emptyText: 'Χρειάζονται τουλάχιστον 2 υπολογισμοί κατανάλωσης.'
   });
 
@@ -481,7 +472,7 @@ function renderStats(preEnriched, preSummary) {
   renderLineChart(els.priceChart, pricePoints, {
     unit: '€',
     decimals: 3,
-    strokeColor: '#38bdf8',
+    strokeColor: '#007AFF',
     emptyText: 'Χρειάζονται τουλάχιστον 2 γεμίσματα για γράφημα τιμής.'
   });
 
@@ -495,18 +486,18 @@ function renderStats(preEnriched, preSummary) {
     els.stationsList.innerHTML = stations
       .map(
         (s) => `
-        <div class="station-card">
+        <div class="ios-row">
           <div>
-            <div class="station-card-name">${escapeHtml(s.name)}</div>
-            <div class="station-card-meta">${s.visits} ${
+            <div class="fillup-station">${escapeHtml(s.name)}</div>
+            <div class="brand-tile-meta">${s.visits} ${
           s.visits === 1 ? 'επίσκεψη' : 'επισκέψεις'
-        } • ${fmtNum(s.totalEur, 0)} € • ${fmtNum(s.totalLiters, 1)} L${
+        } • ${fmtNum(s.totalEur, 0)} €${
           s.avgConsumption != null ? ` • ${fmtNum(s.avgConsumption, 1)} L/100km` : ''
         }</div>
           </div>
-          <div class="station-card-price">
-            ${fmtNum(s.avgPricePerLiter, 3)} €/L
-            <small>Τελ: ${fmtNum(s.lastPrice, 3)} €</small>
+          <div style="text-align:right;">
+            <strong>${fmtNum(s.avgPricePerLiter, 3)} €/L</strong>
+            <div class="brand-tile-meta">Τελ: ${fmtNum(s.lastPrice, 3)} €</div>
           </div>
         </div>
       `
@@ -522,18 +513,18 @@ function renderVehiclesSettings() {
       const count = state.fillups.filter((f) => f.vehicleId === v.id).length;
       const isActive = v.id === activeId;
       return `
-        <div class="vehicle-row ${isActive ? 'is-active' : ''}">
+        <div class="ios-row">
           <div style="display:flex; align-items:center; gap:10px; min-width:0;">
             <div class="model-row-thumb">${renderCarMediaHtml(v)}</div>
             <div style="min-width:0;">
               <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(v.name)}</strong>
-              <div class="kpi-sub">${escapeHtml(v.engine ? `${v.engine} • ${v.baseFuel}` : v.baseFuel)} • ${count} ${count === 1 ? 'γέμισμα' : 'γεμίσματα'}</div>
+              <div class="brand-tile-meta">${escapeHtml(v.engine ? `${v.engine} • ${v.baseFuel}` : v.baseFuel)} • ${count} ${count === 1 ? 'γέμισμα' : 'γεμίσματα'}</div>
             </div>
           </div>
-          <div style="display:flex; gap:6px; flex-shrink:0;">
+          <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
             ${
               isActive
-                ? `<span class="badge badge-accent">Ενεργό</span>`
+                ? `<span class="tag tag-green">Ενεργό</span>`
                 : `<button type="button" class="mini-btn" data-select-vehicle="${escapeHtml(v.id)}">Επιλογή</button>`
             }
             ${
@@ -597,7 +588,7 @@ function updateFuelGradeUI(grade) {
   els.gradeSimpleBtn.textContent = labels.simple;
   els.gradeSuperBtn.textContent = labels.super;
 
-  els.fuelGradeGroup.querySelectorAll('.pill-btn').forEach((btn) => {
+  els.fuelGradeGroup.querySelectorAll('.seg-mini-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.grade === currentGrade);
   });
 }
@@ -665,7 +656,7 @@ function updateKmHint() {
 function prepareNewForm() {
   const vehicle = getActiveVehicle();
   els.formTitle.textContent = 'Νέο Γέμισμα';
-  els.submitFillupBtn.textContent = 'Αποθήκευση Γεμίσματος';
+  els.submitFillupBtn.textContent = 'Αποθήκευση';
   els.cancelEditBtn.classList.add('hidden');
   els.editingId.value = '';
   els.fillupForm.reset();
@@ -675,6 +666,7 @@ function prepareNewForm() {
   els.formError.classList.add('hidden');
   els.ocrPreviewBox.classList.add('hidden');
   els.ocrCandidateChips.innerHTML = '';
+  if (els.moreOptionsDetails) els.moreOptionsDetails.open = false;
   updateFuelGradeUI(vehicle.defaultGrade || 'Απλό');
   setKmMode(vehicle.defaultKmMode || 'odometer');
   renderStationChips();
@@ -685,9 +677,10 @@ function startEditFillup(id) {
   if (!item) return;
 
   navigateTo('add');
-  els.formTitle.textContent = 'Επεξεργασία Γεμίσματος';
-  els.submitFillupBtn.textContent = 'Ενημέρωση Γεμίσματος';
+  els.formTitle.textContent = 'Επεξεργασία';
+  els.submitFillupBtn.textContent = 'Ενημέρωση';
   els.cancelEditBtn.classList.remove('hidden');
+  if (els.moreOptionsDetails) els.moreOptionsDetails.open = true;
   els.editingId.value = item.id;
   els.inputAmount.value = item.amountEur.toFixed(2).replace('.', ',');
   els.inputLiters.value = item.liters.toFixed(2).replace('.', ',');
@@ -945,7 +938,7 @@ function renderVehicleModal() {
           })
           .join('')}
       </div>
-      <button type="button" class="primary-cta" id="startAddCarBtn" style="margin-top: 12px;">
+      <button type="button" class="ios-btn-primary" id="startAddCarBtn" style="margin-top: 12px;">
         + Επιλογή Πραγματικού Αυτοκινήτου
       </button>
     `;
@@ -1010,7 +1003,7 @@ function renderVehicleModal() {
         <div style="min-width:0;">
           <div class="brand-tile-name">${escapeHtml(brandObj.brand)} ${escapeHtml(modelObj.name)}</div>
           <div class="brand-tile-meta">${escapeHtml(BODY_LABELS[modelObj.body] || '')}</div>
-          <div class="badge badge-accent" style="display:inline-block; margin-top:6px;">
+          <div class="tag tag-green" style="display:inline-block; margin-top:6px;">
             ${escapeHtml(selectedEngine.fuel)}
           </div>
         </div>
@@ -1028,8 +1021,8 @@ function renderVehicleModal() {
         }
       </div>
 
-      <div class="field">
-        <label>Χρώμα αυτοκινήτου</label>
+      <div style="margin-bottom:10px;">
+        <div class="muted-label">Χρώμα</div>
         <div class="color-swatches">
           ${CAR_COLORS.map(
             (c) =>
@@ -1040,8 +1033,8 @@ function renderVehicleModal() {
         </div>
       </div>
 
-      <div class="field" style="margin-bottom:12px;">
-        <label>Επίλεξε Κινητήρα</label>
+      <div style="margin-bottom:12px;">
+        <div class="muted-label" style="margin-bottom:6px;">Επίλεξε Κινητήρα</div>
         <div class="engine-list">
           ${modelObj.engines
             .map(
@@ -1050,7 +1043,7 @@ function renderVehicleModal() {
               pickerState.selectedEngineIdx === idx ? 'selected' : ''
             }" data-pick-engine="${idx}">
               <span><strong>${escapeHtml(eng.name)}</strong></span>
-              <span class="badge">${escapeHtml(eng.fuel)}</span>
+              <span class="tag">${escapeHtml(eng.fuel)}</span>
             </button>
           `
             )
@@ -1058,8 +1051,8 @@ function renderVehicleModal() {
           <button type="button" class="engine-row ${
             pickerState.selectedEngineIdx === -1 ? 'selected' : ''
           }" data-pick-engine="-1">
-            <span><strong>Άλλος κινητήρας (προσαρμογή)</strong></span>
-            <span class="badge">Custom</span>
+            <span><strong>Άλλος κινητήρας</strong></span>
+            <span class="tag">Custom</span>
           </button>
         </div>
       </div>
@@ -1067,14 +1060,14 @@ function renderVehicleModal() {
       ${
         pickerState.selectedEngineIdx === -1
           ? `
-        <div class="form-row-2" style="margin-bottom:12px;">
-          <div class="field">
+        <div class="ios-group" style="margin-bottom:12px;">
+          <div class="ios-field-row">
             <label for="customEngName">Κινητήρας</label>
             <input type="text" id="customEngName" placeholder="π.χ. 1.6 Turbo" value="${escapeHtml(pickerState.customEngineName)}" />
           </div>
-          <div class="field">
-            <label for="customEngFuel">Καύσιμο</label>
-            <select id="customEngFuel" style="min-height:46px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:var(--text); padding:0 10px;">
+          <div class="ios-row">
+            <label class="ios-row-label" for="customEngFuel">Καύσιμο</label>
+            <select id="customEngFuel" class="ios-select">
               <option value="Βενζίνη" ${pickerState.customEngineFuel === 'Βενζίνη' ? 'selected' : ''}>Βενζίνη</option>
               <option value="Diesel" ${pickerState.customEngineFuel === 'Diesel' ? 'selected' : ''}>Diesel</option>
               <option value="LPG" ${pickerState.customEngineFuel === 'LPG' ? 'selected' : ''}>LPG</option>
@@ -1085,7 +1078,7 @@ function renderVehicleModal() {
           : ''
       }
 
-      <button type="button" class="primary-cta" id="confirmSaveCarBtn">
+      <button type="button" class="ios-btn-primary" id="confirmSaveCarBtn">
         Αποθήκευση Οχήματος
       </button>
     `;
@@ -1096,13 +1089,13 @@ function renderVehicleModal() {
     els.vehicleModalTitle.textContent = 'Προσθήκη Άλλου Οχήματος';
     els.pickerBackBtn.classList.remove('hidden');
     const prefillBrand = pickerState.selectedBrand ? pickerState.selectedBrand.brand : '';
-    const customSvg = getCarIllustrationSvg('hatchback', '#10b981');
+    const customSvg = getCarIllustrationSvg('hatchback', '#007AFF');
     const customPreview = pickerState.customPhotoDataUrl
       ? `<img src="${escapeHtml(pickerState.customPhotoDataUrl)}" alt="Προεπισκόπηση" />`
       : customSvg;
 
     els.vehicleModalBody.innerHTML = `
-      <form id="customCarForm" class="card-form" style="padding:0; border:none; background:transparent;">
+      <form id="customCarForm">
         <div class="car-preview-hero">
           <div class="car-preview-photo">${customPreview}</div>
           <div class="photo-upload-row" style="margin:0; flex:1;">
@@ -1112,27 +1105,29 @@ function renderVehicleModal() {
             </label>
           </div>
         </div>
-        <div class="field">
-          <label for="customMakeInput">Μάρκα *</label>
-          <input type="text" id="customMakeInput" placeholder="π.χ. Alfa Romeo" value="${escapeHtml(prefillBrand)}" required />
+        <div class="ios-group">
+          <div class="ios-field-row">
+            <label for="customMakeInput">Μάρκα *</label>
+            <input type="text" id="customMakeInput" placeholder="π.χ. Alfa Romeo" value="${escapeHtml(prefillBrand)}" required />
+          </div>
+          <div class="ios-field-row">
+            <label for="customModelInput">Μοντέλο *</label>
+            <input type="text" id="customModelInput" placeholder="π.χ. 147" required />
+          </div>
+          <div class="ios-field-row">
+            <label for="customEngineInput">Κινητήρας *</label>
+            <input type="text" id="customEngineInput" placeholder="π.χ. 1.6 Twin Spark" required />
+          </div>
         </div>
-        <div class="field">
-          <label for="customModelInput">Μοντέλο *</label>
-          <input type="text" id="customModelInput" placeholder="π.χ. 147" required />
-        </div>
-        <div class="field">
-          <label for="customEngineInput">Κινητήρας *</label>
-          <input type="text" id="customEngineInput" placeholder="π.χ. 1.6 Twin Spark" required />
-        </div>
-        <div class="field">
-          <label>Καύσιμο Οχήματος</label>
+        <div style="margin-bottom:14px;">
+          <div class="muted-label" style="margin-bottom:6px;">Καύσιμο Οχήματος</div>
           <div class="pill-group" style="grid-template-columns: repeat(3, 1fr);">
             <button type="button" class="pill-btn ${pickerState.customEngineFuel === 'Βενζίνη' ? 'active' : ''}" data-custom-fuel="Βενζίνη">Βενζίνη</button>
             <button type="button" class="pill-btn ${pickerState.customEngineFuel === 'Diesel' ? 'active' : ''}" data-custom-fuel="Diesel">Diesel</button>
             <button type="button" class="pill-btn ${pickerState.customEngineFuel === 'LPG' ? 'active' : ''}" data-custom-fuel="LPG">LPG</button>
           </div>
         </div>
-        <button type="submit" class="primary-cta">Αποθήκευση Οχήματος</button>
+        <button type="submit" class="ios-btn-primary">Αποθήκευση Οχήματος</button>
       </form>
     `;
   }
@@ -1795,8 +1790,20 @@ bindCropInteractions();
     els.ocrPreviewBox.classList.add('hidden');
   });
 
+  els.archiveSegment.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-archive-tab]');
+    if (!btn) return;
+    const tab = btn.dataset.archiveTab;
+    els.archiveSegment.querySelectorAll('.seg-btn').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+    });
+    const isStats = tab === 'stats';
+    els.archiveListPane.classList.toggle('hidden', isStats);
+    els.archiveStatsPane.classList.toggle('hidden', !isStats);
+    if (isStats) renderStats();
+  });
+
   els.vehicleSwitchBtn.addEventListener('click', () => openVehicleModal());
-  els.formChangeCarBtn.addEventListener('click', () => openVehicleModal());
   els.settingsAddCarBtn.addEventListener('click', () => openVehicleModal('brands'));
   els.closeVehicleModal.addEventListener('click', () =>
     els.vehicleModal.classList.add('hidden')

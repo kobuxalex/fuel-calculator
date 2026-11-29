@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Καύσιμα — Ημερολόγιο Ανεφοδιασμού</title>
+  <title>Καύσιμα</title>
 
-  <!-- PWA & iPhone Standalone Support -->
+  <!-- iOS PWA Support -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Καύσιμα" />
-  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -19,358 +19,347 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
+    <!-- Minimal Apple Top Navigation Bar -->
     <header class="topbar">
-      <div class="topbar-brand">
-        <img src="./icons/icon.svg" alt="" class="brand-logo" />
-        <div>
-          <h1 class="brand-title">Καύσιμα</h1>
-          <span class="offline-badge" id="offlineStatus">Offline Ready</span>
-        </div>
+      <div class="topbar-left">
+        <span class="app-wordmark">Καύσιμα</span>
+        <span class="offline-pill hidden" id="offlineStatus">Offline</span>
       </div>
       <button type="button" class="topbar-car-btn" id="vehicleSwitchBtn" aria-label="Επιλογή οχήματος">
         <div class="topbar-car-media" id="topbarCarMedia"></div>
         <div class="topbar-car-info">
           <div class="topbar-car-name" id="activeVehicleName">Επίλεξε Όχημα</div>
-          <div class="topbar-car-sub" id="activeVehicleSub">Πάτησε για επιλογή</div>
+          <div class="topbar-car-sub" id="activeVehicleSub">Μάρκα &amp; μοντέλο</div>
         </div>
-        <svg class="topbar-car-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        <svg class="topbar-car-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
     </header>
 
-    <!-- Main Views -->
     <main class="main-content">
-      <!-- HOME VIEW -->
+      <!-- HOME / SUMMARY VIEW -->
       <section class="view active" id="view-home" data-view="home">
+        <h1 class="large-title">Σύνοψη</h1>
+
         <div id="iosInstallBanner" class="ios-banner hidden">
           <div class="ios-banner-text">
-            <strong>Εγκατάσταση στο iPhone</strong>
-            <span>Πάτησε <strong>Κοινοποίηση</strong> (⎋) στο Safari και μετά <strong>«Προσθήκη στην Οθόνη Αφετηρίας»</strong>. Αποθηκεύει τα πάντα στη συσκευή σου, χωρίς server.</span>
+            <strong>Προσθήκη στο iPhone</strong>
+            <span>Πάτησε <strong>Κοινοποίηση (⎋)</strong> → <strong>Προσθήκη στην Οθόνη Αφετηρίας</strong>.</span>
           </div>
           <button type="button" class="icon-close-btn" id="dismissIosBanner" aria-label="Κλείσιμο">✕</button>
         </div>
 
-        <div class="hero-card">
-          <div class="hero-top">
+        <!-- Main Summary Card -->
+        <div class="ios-card summary-hero">
+          <div class="summary-split">
             <div>
-              <div class="hero-label">Μέση Κατανάλωση</div>
-              <div class="hero-value" id="heroConsumption">-- <small>L/100km</small></div>
+              <div class="muted-label">Κατανάλωση</div>
+              <div class="big-stat" id="heroConsumption">-- <small>L/100</small></div>
             </div>
-            <div class="hero-right">
-              <div class="hero-sub-label">Κόστος / 100km</div>
-              <div class="hero-sub-val" id="heroCostPer100">-- €</div>
+            <div class="summary-right">
+              <div class="muted-label">Έξοδα Μήνα</div>
+              <div class="big-stat-secondary" id="kpiMonthEur">0,00 €</div>
             </div>
           </div>
-          <div class="hero-meta" id="heroMeta">Καταχώρισε το πρώτο σου γέμισμα για να ξεκινήσουν οι υπολογισμοί.</div>
-          <button type="button" class="primary-cta" id="quickAddBtn">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-            Νέο Γέμισμα Τώρα
+          <div class="summary-caption" id="heroMeta">Καταχώρισε ένα γέμισμα για να ξεκινήσεις.</div>
+          <button type="button" class="ios-btn-primary" id="quickAddBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Νέο Γέμισμα
           </button>
         </div>
 
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <span class="kpi-label">Έξοδα Μήνα</span>
-            <strong class="kpi-value" id="kpiMonthEur">0,00 €</strong>
-            <span class="kpi-sub" id="kpiMonthCount">0 γεμίσματα</span>
+        <!-- Clean Apple Inset Grouped Metrics -->
+        <div class="ios-group">
+          <div class="ios-row">
+            <span class="ios-row-label">Κόστος ανά 100 km</span>
+            <strong class="ios-row-value" id="heroCostPer100">-- €</strong>
           </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Λίτρα Μήνα</span>
-            <strong class="kpi-value" id="kpiMonthLiters">0,0 L</strong>
-            <span class="kpi-sub" id="kpiMonthKm">0 km</span>
+          <div class="ios-row">
+            <span class="ios-row-label">Μέση τιμή λίτρου</span>
+            <strong class="ios-row-value" id="kpiAvgPrice">-- €/L</strong>
           </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Μέση Τιμή</span>
-            <strong class="kpi-value" id="kpiAvgPrice">-- €/L</strong>
-            <span class="kpi-sub" id="kpiTotalLiters">Σύνολο: 0 L</span>
+          <div class="ios-row">
+            <span class="ios-row-label">Μήνας</span>
+            <strong class="ios-row-value" id="kpiMonthSummary">0 L • 0 km</strong>
           </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Τελευταίο Οδόμετρο</span>
-            <strong class="kpi-value" id="kpiLastOdo">-- km</strong>
-            <span class="kpi-sub" id="kpiTotalEur">Σύνολο: 0 €</span>
+          <div class="ios-row">
+            <span class="ios-row-label">Τελευταίο οδόμετρο</span>
+            <strong class="ios-row-value" id="kpiLastOdo">-- km</strong>
           </div>
         </div>
 
-        <div class="section-header">
-          <h2>Πρόσφατα Γεμίσματα</h2>
-          <button type="button" class="text-btn" data-nav="history">Όλα →</button>
+        <div class="section-head">
+          <h2>Πρόσφατα</h2>
+          <button type="button" class="ios-link-btn" data-nav="history">Όλα</button>
         </div>
-        <div id="recentList" class="fillup-list"></div>
+        <div id="recentList" class="ios-list"></div>
       </section>
 
-      <!-- ADD / EDIT FILLUP VIEW -->
+      <!-- ULTRA-FAST ADD / EDIT VIEW (Fits cleanly on 1 screen) -->
       <section class="view" id="view-add" data-view="add">
-        <div class="section-header">
-          <h2 id="formTitle">Νέο Γέμισμα</h2>
-          <button type="button" class="text-btn hidden" id="cancelEditBtn">Ακύρωση</button>
+        <div class="title-row">
+          <h1 class="large-title" id="formTitle">Νέο Γέμισμα</h1>
+          <button type="button" class="ios-link-btn hidden" id="cancelEditBtn">Ακύρωση</button>
         </div>
 
-        <form id="fillupForm" class="card-form" novalidate>
+        <form id="fillupForm" novalidate>
           <input type="hidden" id="editingId" value="" />
 
-          <!-- Amount & Liters side by side -->
-          <div class="form-row-2">
-            <div class="field">
-              <label for="inputAmount">Ποσό (€) *</label>
-              <input type="text" inputmode="decimal" id="inputAmount" placeholder="π.χ. 50,00" autocomplete="off" required />
-            </div>
-            <div class="field">
-              <label for="inputLiters">Λίτρα (L) *</label>
-              <input type="text" inputmode="decimal" id="inputLiters" placeholder="π.χ. 27,50" autocomplete="off" required />
-            </div>
-          </div>
-
-          <!-- Live Price/L or reverse calc -->
-          <div class="price-helper">
-            <div class="price-helper-info">
-              <span>Τιμή λίτρου:</span>
-              <strong id="livePricePerLiter">-- €/L</strong>
-            </div>
-            <div class="price-helper-input-wrap">
-              <label for="inputPricePerLiter" class="sr-only">Τιμή/Λίτρο (€/L)</label>
-              <input type="text" inputmode="decimal" id="inputPricePerLiter" placeholder="ή βάλε €/L" autocomplete="off" />
-            </div>
-          </div>
-
-          <!-- Gas Station -->
-          <div class="field">
-            <label for="inputStation">Από πού (Πρατήριο / Περιοχή) *</label>
-            <input type="text" id="inputStation" placeholder="π.χ. Shell Κηφισίας, EKO, Aegean..." autocomplete="organization" required />
-            <div class="chip-row" id="stationChips"></div>
-          </div>
-
-          <!-- Kilometers Mode Toggle + Input + Camera OCR -->
-          <div class="field">
-            <div class="label-with-toggle">
-              <label for="inputKm" id="kmFieldLabel">Χιλιόμετρα Κοντέρ (km)</label>
-              <div class="segmented" role="group" aria-label="Τρόπος χιλιομέτρων">
-                <button type="button" class="seg-btn active" data-km-mode="odometer">Κοντέρ</button>
-                <button type="button" class="seg-btn" data-km-mode="trip">Διαδρομή</button>
+          <!-- Group 1: Amount & Liters -->
+          <div class="ios-group form-group">
+            <div class="ios-input-split">
+              <div class="ios-input-cell">
+                <label for="inputAmount">Ποσό (€)</label>
+                <input type="text" inputmode="decimal" id="inputAmount" placeholder="50,00" autocomplete="off" required />
+              </div>
+              <div class="ios-input-cell">
+                <label for="inputLiters">Λίτρα (L)</label>
+                <input type="text" inputmode="decimal" id="inputLiters" placeholder="27,50" autocomplete="off" required />
               </div>
             </div>
-            <div class="km-input-row">
-              <input type="text" inputmode="decimal" id="inputKm" placeholder="π.χ. 124580" autocomplete="off" />
-              <label class="cam-ocr-btn" for="odometerCameraInput" title="Ανάγνωση οδομέτρου από φωτογραφία" aria-label="Φωτογραφία οδομέτρου">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-                <span>Φωτό</span>
-                <input type="file" id="odometerCameraInput" accept="image/*" capture="environment" class="sr-only" />
+            <div class="ios-row compact-row">
+              <span class="ios-row-label">Τιμή λίτρου: <strong id="livePricePerLiter">-- €/L</strong></span>
+              <input type="text" inputmode="decimal" id="inputPricePerLiter" class="inline-price-input" placeholder="ή €/L" autocomplete="off" aria-label="Τιμή ανά λίτρο" />
+            </div>
+          </div>
+
+          <!-- Group 2: Station -->
+          <div class="ios-group form-group">
+            <div class="ios-field-row">
+              <label for="inputStation">Πρατήριο</label>
+              <input type="text" id="inputStation" placeholder="π.χ. Shell, EKO..." autocomplete="organization" required />
+            </div>
+            <div class="station-strip" id="stationChips"></div>
+          </div>
+
+          <!-- Group 3: Kilometers + Camera OCR + Fuel Grade -->
+          <div class="ios-group form-group">
+            <div class="ios-field-row">
+              <div class="ios-field-top">
+                <label for="inputKm" id="kmFieldLabel">Οδόμετρο (km)</label>
+                <div class="ios-seg-mini" role="group" aria-label="Τρόπος χιλιομέτρων">
+                  <button type="button" class="seg-mini-btn active" data-km-mode="odometer">Κοντέρ</button>
+                  <button type="button" class="seg-mini-btn" data-km-mode="trip">Διαδρομή</button>
+                </div>
+              </div>
+              <div class="km-input-row">
+                <input type="text" inputmode="decimal" id="inputKm" placeholder="124580" autocomplete="off" />
+                <label class="ios-cam-btn" for="odometerCameraInput" title="Φωτογραφία οδομέτρου" aria-label="Φωτογραφία οδομέτρου">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                  <input type="file" id="odometerCameraInput" accept="image/*" capture="environment" class="sr-only" />
+                </label>
+              </div>
+              <div class="field-hint" id="kmHint"></div>
+
+              <div id="ocrPreviewBox" class="ocr-preview-box hidden">
+                <img id="ocrPreviewImg" alt="Οδόμετρο" />
+                <div class="ocr-preview-info">
+                  <div id="ocrStatusText" class="ocr-status-text">Ανάγνωση...</div>
+                  <div id="ocrCandidateChips" class="chip-row"></div>
+                </div>
+                <button type="button" class="ios-link-btn" id="reopenCropBtn">Περικοπή</button>
+                <button type="button" class="icon-close-btn" id="closeOcrBox" aria-label="Κλείσιμο">✕</button>
+              </div>
+            </div>
+
+            <div class="ios-row">
+              <span class="ios-row-label" id="fuelGradeLabel">Καύσιμο (Βενζίνη)</span>
+              <div class="ios-seg-mini" id="fuelGradeGroup">
+                <button type="button" class="seg-mini-btn active" data-grade="Απλό" id="gradeSimpleBtn">Απλή (95)</button>
+                <button type="button" class="seg-mini-btn" data-grade="Σούπερ" id="gradeSuperBtn">Σούπερ (100)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional Details (Collapsed for speed!) -->
+          <details class="ios-details" id="moreOptionsDetails">
+            <summary>Περισσότερα (Φουλ γέμισμα, Ημερομηνία, Σημειώσεις)</summary>
+            <div class="ios-group" style="margin-top: 8px; margin-bottom: 0;">
+              <label class="ios-row" for="inputFullTank" style="cursor:pointer;">
+                <span class="ios-row-label">Φουλ γέμισμα</span>
+                <span class="ios-switch-wrap">
+                  <input type="checkbox" id="inputFullTank" checked />
+                  <span class="ios-switch"></span>
+                </span>
               </label>
-            </div>
-            <div id="ocrPreviewBox" class="ocr-preview-box hidden">
-              <img id="ocrPreviewImg" alt="Προεπισκόπηση οδομέτρου" />
-              <div class="ocr-preview-info">
-                <div id="ocrStatusText" class="ocr-status-text">Ανάγνωση χιλιομέτρων...</div>
-                <div id="ocrCandidateChips" class="chip-row"></div>
+              <div class="ios-row">
+                <label class="ios-row-label" for="inputDate">Ημερομηνία</label>
+                <input type="datetime-local" id="inputDate" class="ios-date-input" />
               </div>
-              <button type="button" class="mini-btn" id="reopenCropBtn" title="Προσαρμογή πλαισίου">Περικοπή</button>
-              <button type="button" class="icon-close-btn" id="closeOcrBox" aria-label="Κλείσιμο">✕</button>
-            </div>
-            <div class="field-hint" id="kmHint"></div>
-          </div>
-
-          <!-- Fuel Grade (Only Simple vs Super based on active car engine!) -->
-          <div class="field">
-            <div class="label-with-toggle">
-              <label id="fuelGradeLabel">Ποιότητα (Βενζίνη)</label>
-              <button type="button" class="text-btn small-link" id="formChangeCarBtn">Αλλαγή οχήματος</button>
-            </div>
-            <div class="grade-toggle" id="fuelGradeGroup">
-              <button type="button" class="pill-btn active" data-grade="Απλό" id="gradeSimpleBtn">Απλή (95)</button>
-              <button type="button" class="pill-btn" data-grade="Σούπερ" id="gradeSuperBtn">Σούπερ (100)</button>
-            </div>
-          </div>
-
-          <!-- Full tank toggle + Date -->
-          <div class="form-row-2 align-center">
-            <label class="switch-card" for="inputFullTank">
-              <div>
-                <strong>Φουλ γέμισμα</strong>
-                <small>Για ακριβή L/100km</small>
+              <div class="ios-field-row">
+                <label for="inputNotes">Σημειώσεις</label>
+                <input type="text" id="inputNotes" placeholder="π.χ. ταξίδι..." />
               </div>
-              <input type="checkbox" id="inputFullTank" checked />
-              <span class="switch-ui"></span>
-            </label>
-
-            <div class="field">
-              <label for="inputDate">Ημερομηνία</label>
-              <input type="datetime-local" id="inputDate" />
             </div>
-          </div>
-
-          <!-- Notes -->
-          <div class="field">
-            <label for="inputNotes">Σημειώσεις (προαιρετικό)</label>
-            <input type="text" id="inputNotes" placeholder="π.χ. ταξίδι Εθνική, προσφορά..." />
-          </div>
+          </details>
 
           <div id="formError" class="form-error hidden"></div>
 
-          <button type="submit" class="primary-cta submit-btn" id="submitFillupBtn">
-            Αποθήκευση Γεμίσματος
+          <button type="submit" class="ios-btn-primary submit-btn" id="submitFillupBtn">
+            Αποθήκευση
           </button>
         </form>
       </section>
 
-      <!-- HISTORY VIEW -->
+      <!-- HISTORY & STATS VIEW (Unified iOS Segmented View) -->
       <section class="view" id="view-history" data-view="history">
-        <div class="section-header">
-          <h2>Ιστορικό</h2>
+        <div class="title-row">
+          <h1 class="large-title">Ιστορικό</h1>
           <span class="count-pill" id="historyCount">0</span>
         </div>
 
-        <div class="filter-bar">
-          <input type="search" id="historySearch" placeholder="Αναζήτηση πρατηρίου ή σημείωσης..." />
-          <select id="historyGradeFilter" aria-label="Φίλτρο ποιότητας">
-            <option value="all">Όλα</option>
-            <option value="Απλό">Απλό</option>
-            <option value="Σούπερ">Σούπερ</option>
-          </select>
+        <div class="ios-segmented full-width" id="archiveSegment" style="margin-bottom: 14px;">
+          <button type="button" class="seg-btn active" data-archive-tab="list">Λίστα</button>
+          <button type="button" class="seg-btn" data-archive-tab="stats">Στατιστικά</button>
         </div>
 
-        <div id="historyList" class="fillup-list"></div>
+        <!-- Subtab 1: History List -->
+        <div id="archiveListPane">
+          <div class="filter-bar">
+            <input type="search" id="historySearch" class="ios-search" placeholder="Αναζήτηση πρατηρίου..." />
+            <select id="historyGradeFilter" class="ios-select" aria-label="Φίλτρο ποιότητας">
+              <option value="all">Όλα</option>
+              <option value="Απλό">Απλό</option>
+              <option value="Σούπερ">Σούπερ</option>
+            </select>
+          </div>
+          <div id="historyList" class="ios-list"></div>
+        </div>
+
+        <!-- Subtab 2: Stats & Charts -->
+        <div id="archiveStatsPane" class="hidden">
+          <div class="ios-card">
+            <div class="chart-card-head">
+              <h3>Κατανάλωση (L/100km)</h3>
+              <span class="chart-badge" id="statAvgCons">--</span>
+            </div>
+            <div id="consumptionChart" class="chart-wrap"></div>
+          </div>
+
+          <div class="ios-card">
+            <div class="chart-card-head">
+              <h3>Τιμή (€/L)</h3>
+              <span class="chart-badge" id="statAvgPrice">--</span>
+            </div>
+            <div id="priceChart" class="chart-wrap"></div>
+          </div>
+
+          <div class="ios-card">
+            <div class="chart-card-head">
+              <h3>Μηνιαία Έξοδα (€)</h3>
+              <span class="chart-badge" id="statYearTotal">--</span>
+            </div>
+            <div id="monthlyChart" class="chart-wrap"></div>
+          </div>
+
+          <div class="section-head">
+            <h2>Πρατήρια</h2>
+          </div>
+          <div id="stationsList" class="ios-group"></div>
+        </div>
       </section>
 
-      <!-- STATS VIEW -->
-      <section class="view" id="view-stats" data-view="stats">
-        <div class="section-header">
-          <h2>Στατιστικά &amp; Πρατήρια</h2>
-        </div>
-
-        <div class="chart-card">
-          <div class="chart-card-head">
-            <h3>Κατανάλωση (L/100km)</h3>
-            <span class="chart-badge" id="statAvgCons">--</span>
-          </div>
-          <div id="consumptionChart" class="chart-wrap"></div>
-        </div>
-
-        <div class="chart-card">
-          <div class="chart-card-head">
-            <h3>Τιμή Καυσίμου (€/L)</h3>
-            <span class="chart-badge" id="statAvgPrice">--</span>
-          </div>
-          <div id="priceChart" class="chart-wrap"></div>
-        </div>
-
-        <div class="chart-card">
-          <div class="chart-card-head">
-            <h3>Μηνιαία Έξοδα (€)</h3>
-            <span class="chart-badge" id="statYearTotal">--</span>
-          </div>
-          <div id="monthlyChart" class="chart-wrap"></div>
-        </div>
-
-        <div class="section-header">
-          <h2>Σύγκριση Πρατηρίων</h2>
-        </div>
-        <div id="stationsList" class="station-list"></div>
-      </section>
-
-      <!-- SETTINGS VIEW -->
+      <!-- SETTINGS VIEW (Authentic iOS Inset Grouped Settings) -->
       <section class="view" id="view-settings" data-view="settings">
-        <div class="section-header">
-          <h2>Ρυθμίσεις &amp; Δεδομένα</h2>
-        </div>
+        <h1 class="large-title">Ρυθμίσεις</h1>
 
-        <div class="settings-card">
-          <div class="google-card-head">
-            <h3>Τα Οχήματά μου</h3>
-            <button type="button" class="text-btn" id="settingsAddCarBtn">+ Επιλογή Αυτοκινήτου</button>
-          </div>
-          <div id="vehiclesList" class="vehicles-list"></div>
+        <div class="section-head">
+          <h2>Οχήματα</h2>
+          <button type="button" class="ios-link-btn" id="settingsAddCarBtn">+ Προσθήκη</button>
         </div>
+        <div id="vehiclesList" class="ios-group"></div>
 
-        <div class="settings-card">
-          <h3>Εμφάνιση</h3>
-          <div class="segmented full-width" id="themeGroup">
+        <div class="section-head">
+          <h2>Εμφάνιση</h2>
+        </div>
+        <div class="ios-card" style="padding: 10px 12px;">
+          <div class="ios-segmented full-width" id="themeGroup">
             <button type="button" class="seg-btn active" data-theme="auto">Αυτόματο</button>
-            <button type="button" class="seg-btn" data-theme="dark">Σκούρο</button>
             <button type="button" class="seg-btn" data-theme="light">Φωτεινό</button>
+            <button type="button" class="seg-btn" data-theme="dark">Σκούρο</button>
           </div>
         </div>
 
-        <div class="settings-card">
-          <h3>Αντίγραφα Ασφαλείας &amp; Εξαγωγή</h3>
-          <p class="settings-desc">Όλα τα δεδομένα μένουν τοπικά στη συσκευή σου (IndexedDB) και λειτουργούν 100% offline. Μπορείς να κάνεις εξαγωγή ή επαναφορά ανά πάσα στιγμή:</p>
-          <div class="btn-stack">
-            <button type="button" class="secondary-btn" id="exportJsonBtn">Εξαγωγή Backup (JSON)</button>
-            <button type="button" class="secondary-btn" id="exportCsvBtn">Εξαγωγή Excel (CSV)</button>
-            <label class="secondary-btn file-btn">
-              Εισαγωγή Backup (JSON)
-              <input type="file" id="importJsonInput" accept="application/json,.json" class="sr-only" />
-            </label>
-          </div>
+        <div class="section-head">
+          <h2>Δεδομένα &amp; Backup</h2>
+        </div>
+        <div class="ios-group">
+          <button type="button" class="ios-row-btn" id="exportCsvBtn">
+            <span>Εξαγωγή Excel (CSV)</span>
+            <span class="ios-row-chevron">›</span>
+          </button>
+          <button type="button" class="ios-row-btn" id="exportJsonBtn">
+            <span>Αποθήκευση Backup (JSON)</span>
+            <span class="ios-row-chevron">›</span>
+          </button>
+          <label class="ios-row-btn" style="cursor:pointer;">
+            <span>Επαναφορά Backup (JSON)</span>
+            <span class="ios-row-chevron">›</span>
+            <input type="file" id="importJsonInput" accept="application/json,.json" class="sr-only" />
+          </label>
         </div>
 
-        <div class="settings-card">
-          <h3>Πώς το βάζω στο iPhone μου</h3>
-          <ol class="ios-steps">
-            <li>Ανέβασε αυτόν τον φάκελο δωρεάν σε <strong>GitHub Pages</strong>, <strong>Netlify Drop</strong> ή <strong>Cloudflare Pages</strong> (χωρίς server στον υπολογιστή σου).</li>
-            <li>Άνοιξε το link στο <strong>Safari</strong> του iPhone.</li>
-            <li>Πάτησε το κουμπί <strong>Κοινοποίησης (⎋)</strong> κάτω και διάλεξε <strong>«Προσθήκη στην Οθόνη Αφετηρίας»</strong>.</li>
-            <li>Πλέον ανοίγει σαν κανονικό app και δουλεύει ακόμα κι αν δεν έχεις σήμα στο βενζινάδικο!</li>
-          </ol>
+        <div class="section-head">
+          <h2>Άλλα</h2>
+        </div>
+        <div class="ios-group">
+          <button type="button" class="ios-row-btn" id="loadDemoBtn">
+            <span>Φόρτωση δειγμάτων</span>
+            <span class="ios-row-chevron">›</span>
+          </button>
+          <button type="button" class="ios-row-btn danger-text" id="clearDataBtn">
+            <span>Διαγραφή όλων των δεδομένων</span>
+          </button>
         </div>
 
-        <div class="settings-card">
-          <h3>Δοκιμή &amp; Διαχείριση</h3>
-          <div class="btn-stack">
-            <button type="button" class="secondary-btn" id="loadDemoBtn">Φόρτωση Δειγμάτων</button>
-            <button type="button" class="danger-btn" id="clearDataBtn">Διαγραφή Όλων των Δεδομένων</button>
-          </div>
-        </div>
+        <p class="ios-footer-note">Όλα τα δεδομένα αποθηκεύονται τοπικά στο iPhone σου και λειτουργούν 100% offline. Για εγκατάσταση: Safari → Κοινοποίηση (⎋) → Προσθήκη στην Οθόνη Αφετηρίας.</p>
       </section>
     </main>
 
-    <!-- Bottom Tab Navigation -->
-    <nav class="bottom-nav" aria-label="Κύρια πλοήγηση">
+    <!-- Authentic iOS Frosted Tab Bar (4 clean tabs) -->
+    <nav class="bottom-nav" aria-label="Πλοήγηση">
       <button type="button" class="nav-item active" data-nav="home">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
-        <span>Αρχική</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Σύνοψη</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="add">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        <span>Γέμισμα</span>
       </button>
       <button type="button" class="nav-item" data-nav="history">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
         <span>Ιστορικό</span>
       </button>
-      <button type="button" class="nav-item nav-item-add" data-nav="add" aria-label="Νέο γέμισμα">
-        <span class="add-fab">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        </span>
-        <span>Νέο</span>
-      </button>
-      <button type="button" class="nav-item" data-nav="stats">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
-        <span>Στατιστικά</span>
-      </button>
       <button type="button" class="nav-item" data-nav="settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span>Ρυθμίσεις</span>
       </button>
     </nav>
   </div>
 
-  <!-- Vehicle Garage & Real Car Picker Modal -->
+  <!-- Vehicle Garage & Real Car Picker Sheet -->
   <div id="vehicleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="vehicleModalTitle">
     <div class="modal-sheet modal-sheet-tall">
+      <div class="modal-grabber"></div>
       <div class="modal-head">
         <div class="modal-head-left">
-          <button type="button" class="mini-btn hidden" id="pickerBackBtn">← Πίσω</button>
+          <button type="button" class="ios-link-btn hidden" id="pickerBackBtn">‹ Πίσω</button>
           <h3 id="vehicleModalTitle">Το Όχημά μου</h3>
         </div>
-        <button type="button" class="icon-close-btn" id="closeVehicleModal" aria-label="Κλείσιμο">✕</button>
+        <button type="button" class="ios-done-btn" id="closeVehicleModal" aria-label="Κλείσιμο">Κλείσιμο</button>
       </div>
       <div id="vehicleModalBody" class="modal-scroll-body"></div>
     </div>
   </div>
 
-  <!-- Odometer Crop & OCR Modal -->
+  <!-- Odometer Crop & OCR Sheet -->
   <div id="ocrCropModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ocrCropTitle">
     <div class="modal-sheet modal-sheet-tall">
+      <div class="modal-grabber"></div>
       <div class="modal-head">
         <h3 id="ocrCropTitle">Περικοπή Οδομέτρου</h3>
-        <button type="button" class="icon-close-btn" id="closeOcrCropModal" aria-label="Κλείσιμο">✕</button>
+        <button type="button" class="ios-done-btn" id="closeOcrCropModal" aria-label="Κλείσιμο">Ακύρωση</button>
       </div>
-      <p class="settings-desc" style="margin-bottom: 10px;">Σύρε το πράσινο πλαίσιο πάνω στα χιλιόμετρα (και τράβηξε τη γωνία για μέγεθος) ώστε να μην διαβάζει το ταχύμετρο ή το ρολόι.</p>
+      <p class="ios-footer-note" style="margin: 0 0 10px; padding: 0;">Σύρε το πλαίσιο πάνω στα χιλιόμετρα.</p>
 
       <div class="ocr-crop-viewport">
         <div class="ocr-crop-stage" id="ocrCropStage">
@@ -381,18 +370,15 @@
         </div>
       </div>
 
-      <div class="field" style="margin: 10px 0 12px;">
-        <label>Τύπος οθόνης</label>
-        <div class="segmented full-width" id="ocrPolarityGroup">
-          <button type="button" class="seg-btn active" data-ocr-polarity="auto">Αυτόματο</button>
-          <button type="button" class="seg-btn" data-ocr-polarity="light-on-dark">Φωτεινά ψηφία</button>
-          <button type="button" class="seg-btn" data-ocr-polarity="dark-on-light">Σκούρα ψηφία</button>
-        </div>
+      <div class="ios-segmented full-width" id="ocrPolarityGroup" style="margin: 12px 0;">
+        <button type="button" class="seg-btn active" data-ocr-polarity="auto">Αυτόματο</button>
+        <button type="button" class="seg-btn" data-ocr-polarity="light-on-dark">Φωτεινά</button>
+        <button type="button" class="seg-btn" data-ocr-polarity="dark-on-light">Σκούρα</button>
       </div>
 
       <div id="ocrCropStatus" class="field-hint" style="margin-bottom: 8px; text-align: center;"></div>
 
-      <button type="button" class="primary-cta" id="runOcrCropBtn">
+      <button type="button" class="ios-btn-primary" id="runOcrCropBtn">
         Ανάγνωση Χιλιομέτρων
       </button>
     </div>
