@@ -1192,53 +1192,109 @@ export function findBestEngineIndex(engines, query) {
 // Keep brands sorted alphabetically A-Z for easy browsing
 CAR_CATALOG.sort((a, b) => a.brand.localeCompare(b.brand, 'en'));
 
-const BRAND_LOGO_SLUGS = {
-  Abarth: 'abarth',
-  'Alfa Romeo': 'alfaromeo',
-  Audi: 'audi',
-  BMW: 'bmw',
-  BYD: 'byd',
-  Chevrolet: 'chevrolet',
-  Chrysler: 'chrysler',
-  Citroën: 'citroen',
-  Cupra: 'cupra',
-  Dacia: 'dacia',
-  Daihatsu: 'daihatsu',
-  Dodge: 'dodge',
-  'DS Automobiles': 'dsautomobiles',
-  Fiat: 'fiat',
-  Ford: 'ford',
-  Honda: 'honda',
-  Hyundai: 'hyundai',
-  Infiniti: 'infiniti',
-  Jaguar: 'jaguar',
-  Jeep: 'jeep',
-  Kia: 'kia',
-  Lada: 'lada',
-  Lancia: 'lancia',
-  'Land Rover': 'landrover',
-  Lexus: 'lexus',
-  Mazda: 'mazda',
-  'Mercedes-Benz': 'mercedes',
-  MG: 'mg',
-  MINI: 'mini',
-  Mitsubishi: 'mitsubishi',
-  Nissan: 'nissan',
-  Opel: 'opel',
-  Peugeot: 'peugeot',
-  Porsche: 'porsche',
-  Renault: 'renault',
-  SEAT: 'seat',
-  Škoda: 'skoda',
-  Smart: 'smart',
-  Subaru: 'subaru',
-  Suzuki: 'suzuki',
-  Toyota: 'toyota',
-  Volkswagen: 'volkswagen',
-  Volvo: 'volvo'
+const BRAND_ICON_PATHS = {
+  Abarth:
+    '<path d="M5 4h14v7c0 5-7 9-7 9s-7-4-7-9V4Z"/><path d="M12 7v9M9 10c0-1.5 6-1.5 6 0M9 13.5l3-1.5 3 1.5"/>',
+  'Alfa Romeo':
+    '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 9h4M10 7v4M14.5 7.5c2 2 0 4 2 6s-1.5 3-1.5 3"/>',
+  Audi:
+    '<circle cx="5.2" cy="12" r="2.9"/><circle cx="9.7" cy="12" r="2.9"/><circle cx="14.3" cy="12" r="2.9"/><circle cx="18.8" cy="12" r="2.9"/>',
+  BMW:
+    '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 6.5V12h5.5M6.5 12H12v5.5"/>',
+  BYD:
+    '<ellipse cx="12" cy="12" rx="10" ry="6"/><path d="M6.5 9.5v5h2a1.3 1.3 0 0 0 0-2.5 1.2 1.2 0 0 0 0-2.5Zm4.5 0 1.5 2.5 1.5-2.5M12.5 12v2.5M16 9.5v5h1.5a2.5 2.5 0 0 0 0-5Z"/>',
+  'Chery / Omoda':
+    '<path d="m12 4 8 15H16l-4-7.5L8 19H4l8-15Z"/><ellipse cx="12" cy="13.5" rx="7" ry="4"/>',
+  Chevrolet:
+    '<path d="M3 10h5V7h8v3h5v4h-5v3H8v-3H3v-4Z"/>',
+  Chrysler:
+    '<path d="M2 10h20l-2 4H4l-2-4Zm6 2h8"/><circle cx="12" cy="12" r="3"/>',
+  Citroën:
+    '<path d="m5 11 7-6 7 6M5 17l7-6 7 6"/>',
+  Cupra:
+    '<path d="m5 5 7 9 7-9-3 14-4-3-4 3-3-14Z"/>',
+  Dacia:
+    '<path d="M4 8h5l3 4-3 4H4M20 8h-5l-3 4 3 4h5"/>',
+  Daewoo:
+    '<path d="M12 18c-5 0-8-3.5-8-7 2 0 4 1.5 5 3 0-4 1.5-7 3-9 1.5 2 3 5 3 9 1-1.5 3-3 5-3 0 3.5-3 7-8 7Z"/>',
+  Daihatsu:
+    '<path d="M12 4 21 12l-9 8-9-8 9-8Z"/><path d="M9.5 9v6h2.8a3 3 0 0 0 0-6Z"/>',
+  Dodge:
+    '<path d="m6 18 4.5-12h3L9 18H6Zm6.5 0 4.5-12h3L15.5 18h-3Z"/>',
+  'DS Automobiles':
+    '<path d="M5 6h4.5a4.5 4.5 0 0 1 0 9H5V6Zm9 0 5 3-5 3 5 3-5 3"/>',
+  Fiat:
+    '<path d="M5 4h14v11c0 3.5-7 5-7 5s-7-1.5-7-5V4Z"/><path d="M8 9h2.5M8 12h2M8 9v6M12.5 9v6M15.5 9v6M14.5 9h2.5"/>',
+  Ford:
+    '<ellipse cx="12" cy="12" rx="10" ry="5.5"/><path d="M8 14.5c1.5-4 3-6 5-6m-4 3h3.5m1.5 2c1-1.5 2.5-1.5 2.5 0s-1.5 1.5-2.5 0Z"/>',
+  Honda:
+    '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 7.5 8 16.5M15.5 7.5l.5 9M8.5 12h7"/>',
+  Hyundai:
+    '<ellipse cx="12" cy="12" rx="10" ry="6"/><path d="m9.5 8.5-2 7m9-7-2 7M8.5 12.5c2-1 5 0 7-1"/>',
+  Infiniti:
+    '<ellipse cx="12" cy="12" rx="10" ry="6.5"/><path d="M4.5 15.5 12 7.5l7.5 8M12 7.5V16"/>',
+  Isuzu:
+    '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M9 9v6M15 9v6M9 12h6"/>',
+  Jaguar:
+    '<circle cx="12" cy="12" r="9"/><path d="M6 15c2-4 7-5 12-4-2 1.5-4 2.5-4 4"/>',
+  Jeep:
+    '<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M6.5 9v6M8.8 9v6M11 9v6M13 9v6M15.2 9v6M17.5 9v6"/>',
+  Kia:
+    '<path d="M4 16V8l5 4-5 4Zm7-8v8m4-8 5 8m-5-8h5"/>',
+  Lada:
+    '<ellipse cx="12" cy="12" rx="10" ry="6"/><path d="M12 7v7m0-7c2.5 1 4 3 4 5.5H9.5M7 14.5h10"/>',
+  Lancia:
+    '<path d="M5 4h14v9c0 4.5-7 7-7 7s-7-2.5-7-7V4Z"/><circle cx="12" cy="11" r="4"/><path d="M12 5v12M8.5 9.5h7"/>',
+  'Land Rover':
+    '<ellipse cx="12" cy="12" rx="10" ry="6"/><path d="M7.5 10v4h2.5m3.5-4v4m0-4h2a1.2 1.2 0 0 1 0 2.2h-2l2 1.8"/>',
+  Lexus:
+    '<ellipse cx="12" cy="12" rx="10" ry="7"/><path d="M12.5 6.5 8 15h8"/>',
+  Mazda:
+    '<ellipse cx="12" cy="12" rx="9" ry="7.5"/><path d="M4.5 9.5 12 14l7.5-4.5"/>',
+  'Mercedes-Benz':
+    '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l7.5 4.5M12 12 4.5 16.5"/>',
+  MG:
+    '<polygon points="8,3 16,3 21,8 21,16 16,21 8,21 3,16 3,8"/><path d="M7.5 15V9l2.5 3.5L12.5 9v6M17.5 11a2 2 0 1 0 0 2h-1.8"/>',
+  MINI:
+    '<circle cx="12" cy="12" r="4"/><path d="M2 9h6M2 12h6M2 15h5M16 9h6M16 12h6M17 15h5"/>',
+  Mitsubishi:
+    '<path d="m12 4 3 5.5-3 5-3-5L12 4ZM5.5 18.5l3-5 5.5.5-3 5-5.5-.5Zm13 0-3-5-5.5.5 3 5 5.5-.5Z"/>',
+  Nissan:
+    '<circle cx="12" cy="12" r="7.5"/><path d="M3 12h18"/>',
+  Opel:
+    '<circle cx="12" cy="12" r="8"/><path d="m3 12 8-1-2 2 12-1"/>',
+  Peugeot:
+    '<path d="M5 4h14v10c0 4-7 7-7 7s-7-3-7-7V4Z"/><path d="M9 15c0-4 2-7 5-7l1.5 2-2.5 1.5 2 3"/>',
+  Porsche:
+    '<path d="M6 4h12v10c0 4-6 7-6 7s-6-3-6-7V4Z"/><path d="M12 4v17M6 11h12"/>',
+  Renault:
+    '<path d="m12 3 7 9-7 9-7-9 7-9Zm0 5-3 4 3 4 3-4-3-4Z"/>',
+  Rover:
+    '<path d="M6 4h12v10c0 4-6 7-6 7s-6-3-6-7V4Z"/><path d="M12 7v8m0-8c3 1.5 3.5 4 3 6H8.5m0 2h7"/>',
+  Saab:
+    '<circle cx="12" cy="12" r="9"/><path d="M9 8.5 12 6l3 2.5M9.5 15c.5-3 2-5 4.5-4.5s2 3 .5 4.5"/>',
+  SEAT:
+    '<path d="M5 7h14M5 12h14M5 17h14M17 7l-10 5m10 0-10 5"/>',
+  Škoda:
+    '<circle cx="12" cy="12" r="9"/><path d="M5 12h10l3-2-3 2-2 3m0-7 5 1"/>',
+  Smart:
+    '<path d="M13 7a5 5 0 1 0 0 10M15 9l4 3-4 3V9Z"/>',
+  'SsangYong / KGM':
+    '<ellipse cx="12" cy="12" rx="9" ry="7"/><path d="m6.5 11 5.5 2.5 5.5-2.5M8.5 14l3.5 1.5L15.5 14"/>',
+  Subaru:
+    '<ellipse cx="12" cy="12" rx="10" ry="6.5"/><path d="M8.5 9.5v4m-2-2h4M15 9.5v2m-1-1h2M17 12.5v2m-1-1h2M14 13.5v2m-1-1h2"/>',
+  Suzuki:
+    '<path d="m6 8 9-4 3 3-9 5 9 4-9 4-3-3 9-5-9-4Z"/>',
+  Toyota:
+    '<ellipse cx="12" cy="12" rx="10" ry="6.5"/><ellipse cx="12" cy="12" rx="3.2" ry="6.2"/><ellipse cx="12" cy="9.5" rx="6.8" ry="2.6"/>',
+  Volkswagen:
+    '<circle cx="12" cy="12" r="9"/><path d="m8 6.5 4 6 4-6M7 10.5l5 7 5-7"/>',
+  Volvo:
+    '<circle cx="11" cy="13" r="6.5"/><path d="m15.5 8.5 4.5-4.5M16 4h4v4M6 13h10"/>'
 };
 
-export function getBrandLogoUrl(brandName) {
-  const slug = BRAND_LOGO_SLUGS[brandName];
-  return slug ? `https://cdn.simpleicons.org/${slug}/ffffff` : '';
+export function getBrandLogoSvg(brandName) {
+  const paths = BRAND_ICON_PATHS[brandName];
+  if (!paths) return '';
+  return `<svg viewBox="0 0 24 24" class="brand-logo-svg" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 }

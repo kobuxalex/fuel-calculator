@@ -1154,9 +1154,10 @@ body {
   flex-shrink: 0;
 }
 
-.brand-logo-img {
-  width: 20px;
-  height: 20px;
+.brand-logo-img,
+.brand-logo-svg {
+  width: 21px;
+  height: 21px;
   object-fit: contain;
   display: block;
 }

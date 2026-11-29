@@ -19,7 +19,7 @@ import {
   CAR_CATALOG,
   CAR_COLORS,
   getCarIllustrationSvg,
-  getBrandLogoUrl,
+  getBrandLogoSvg,
   fetchCarPhoto,
   searchCarCatalog,
   searchBrandModels,
@@ -933,10 +933,8 @@ function renderBrandSearchResultsHtml() {
         ${filteredBrands
           .map((b) => {
             const initials = b.brand.slice(0, 2).toUpperCase();
-            const logoUrl = getBrandLogoUrl(b.brand);
-            const badgeInner = logoUrl
-              ? `<img src="${escapeHtml(logoUrl)}" alt="" class="brand-logo-img" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'" /><span style="display:none;">${escapeHtml(initials)}</span>`
-              : `<span>${escapeHtml(initials)}</span>`;
+            const logoSvg = getBrandLogoSvg(b.brand);
+            const badgeInner = logoSvg || `<span>${escapeHtml(initials)}</span>`;
             return `
               <button type="button" class="brand-tile" data-pick-brand="${escapeHtml(b.brand)}">
                 <span class="brand-monogram" style="background:${b.accent};">${badgeInner}</span>
