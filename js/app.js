@@ -201,11 +201,32 @@ function toLocalDatetimeInputValue(date = new Date()) {
 
 function showToast(message) {
   els.toast.textContent = message;
-  els.toast.classList.remove('hidden');
   clearTimeout(showToast._timer);
+  clearTimeout(showToast._hideTimer);
+  els.toast.classList.remove('hidden');
+  void els.toast.offsetWidth;
+  els.toast.classList.add('is-visible');
   showToast._timer = setTimeout(() => {
-    els.toast.classList.add('hidden');
-  }, 2600);
+    els.toast.classList.remove('is-visible');
+    showToast._hideTimer = setTimeout(() => {
+      els.toast.classList.add('hidden');
+    }, 260);
+  }, 2500);
+}
+
+function openModalSheet(modalEl) {
+  clearTimeout(modalEl._closeTimer);
+  modalEl.classList.remove('hidden');
+  void modalEl.offsetWidth;
+  modalEl.classList.add('is-open');
+}
+
+function closeModalSheet(modalEl) {
+  clearTimeout(modalEl._closeTimer);
+  modalEl.classList.remove('is-open');
+  modalEl._closeTimer = setTimeout(() => {
+    modalEl.classList.add('hidden');
+  }, 260);
 }
 
 function escapeHtml(str) {
@@ -885,7 +906,7 @@ function openVehicleModal(startStep = null) {
     previewPhotoUrl: '',
     customPhotoDataUrl: ''
   };
-  els.vehicleModal.classList.remove('hidden');
+  openModalSheet(els.vehicleModal);
   renderVehicleModal();
 }
 
@@ -982,6 +1003,9 @@ function renderModelSearchResultsHtml(brandObj) {
 
 function renderVehicleModal() {
   const step = pickerState.step;
+  els.vehicleModalBody.classList.remove('modal-scroll-stage');
+  void els.vehicleModalBody.offsetWidth;
+  els.vehicleModalBody.classList.add('modal-scroll-stage');
 
   if (step === 'garage') {
     els.vehicleModalTitle.textContent = t('myGarage');
@@ -1261,7 +1285,7 @@ async function saveChosenVehicle({
   }
 
   state = await saveState(state);
-  els.vehicleModal.classList.add('hidden');
+  closeModalSheet(els.vehicleModal);
   renderAll();
   if (currentView === 'add') {
     updateFuelGradeUI(getActiveVehicle().defaultGrade || 'Απλό');
@@ -1333,7 +1357,7 @@ function bindEvents() {
       const id = pickVeh.dataset.pickVehicle || pickVeh.dataset.selectVehicle;
       state.settings.activeVehicleId = id;
       state = await saveState(state);
-      els.vehicleModal.classList.add('hidden');
+      closeModalSheet(els.vehicleModal);
       renderAll();
       if (currentView === 'add') {
         updateFuelGradeUI(getActiveVehicle().defaultGrade || 'Απλό');
@@ -1644,7 +1668,7 @@ function bindEvents() {
     els.runOcrCropBtn.disabled = false;
     els.runOcrCropBtn.textContent = t('readOdometerBtn');
     applyCropRectStyles();
-    els.ocrCropModal.classList.remove('hidden');
+    openModalSheet(els.ocrCropModal);
   }
 
   async function runOcrOnCurrentCrop() {
@@ -1685,7 +1709,7 @@ function bindEvents() {
               )} km</button>`
           )
           .join('');
-        els.ocrCropModal.classList.add('hidden');
+        closeModalSheet(els.ocrCropModal);
         showToast(t('odoToast', { km: fmtInt(res.bestValue) }));
       } else {
         els.ocrCropStatus.textContent = t('odoNotFound');
@@ -1786,12 +1810,12 @@ function bindEvents() {
   els.runOcrCropBtn.addEventListener('click', runOcrOnCurrentCrop);
   els.reopenCropBtn.addEventListener('click', () => {
     if (ocrCropState.img && ocrCropState.objUrl) {
-      els.ocrCropModal.classList.remove('hidden');
+      openModalSheet(els.ocrCropModal);
       applyCropRectStyles();
     }
   });
   els.closeOcrCropModal.addEventListener('click', () => {
-    els.ocrCropModal.classList.add('hidden');
+    closeModalSheet(els.ocrCropModal);
   });
 
   els.closeOcrBox.addEventListener('click', () => {
@@ -1814,10 +1838,10 @@ function bindEvents() {
   els.vehicleSwitchBtn.addEventListener('click', () => openVehicleModal());
   els.settingsAddCarBtn.addEventListener('click', () => openVehicleModal('brands'));
   els.closeVehicleModal.addEventListener('click', () =>
-    els.vehicleModal.classList.add('hidden')
+    closeModalSheet(els.vehicleModal)
   );
   els.vehicleModal.addEventListener('click', (e) => {
-    if (e.target === els.vehicleModal) els.vehicleModal.classList.add('hidden');
+    if (e.target === els.vehicleModal) closeModalSheet(els.vehicleModal);
   });
 
   els.dismissIosBanner.addEventListener('click', async () => {
