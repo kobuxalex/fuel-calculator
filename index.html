@@ -180,8 +180,15 @@
               </span>
             </label>
             <div class="ios-row">
-              <label class="ios-row-label" for="inputDate" data-i18n="dateLabel">Date</label>
-              <input type="datetime-local" id="inputDate" class="ios-date-input" />
+              <label class="ios-row-label" for="inputDateText" data-i18n="dateLabel">Date &amp; Time</label>
+              <div class="ios-datetime-pair">
+                <input type="text" id="inputDateText" class="ios-dt-pill ios-date-pill" inputmode="numeric" maxlength="8" placeholder="DD/MM/YY" data-i18n-placeholder="dateFormatPlaceholder" autocomplete="off" aria-label="Date DD/MM/YY" />
+                <input type="text" id="inputTimeText" class="ios-dt-pill ios-time-pill" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" aria-label="Time 24h HH:MM" />
+                <label class="ios-dt-cal-btn" title="Calendar" aria-label="Choose from calendar">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                  <input type="date" id="inputNativeDatePicker" class="sr-only-picker" tabindex="-1" />
+                </label>
+              </div>
             </div>
             <div class="ios-field-row">
               <label for="inputNotes" data-i18n="notesLabel">Notes (optional)</label>

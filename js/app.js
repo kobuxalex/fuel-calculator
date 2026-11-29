@@ -100,7 +100,9 @@ const els = {
   gradeSimpleBtn: document.getElementById('gradeSimpleBtn'),
   gradeSuperBtn: document.getElementById('gradeSuperBtn'),
   inputFullTank: document.getElementById('inputFullTank'),
-  inputDate: document.getElementById('inputDate'),
+  inputDateText: document.getElementById('inputDateText'),
+  inputTimeText: document.getElementById('inputTimeText'),
+  inputNativeDatePicker: document.getElementById('inputNativeDatePicker'),
   inputNotes: document.getElementById('inputNotes'),
   formError: document.getElementById('formError'),
   submitFillupBtn: document.getElementById('submitFillupBtn'),
@@ -182,21 +184,61 @@ function fmtInt(val) {
   return Math.round(Number(val)).toLocaleString(getLocale());
 }
 
+function formatDateParts(date = new Date()) {
+  const d = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  const yy = String(yyyy).slice(-2);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const min = String(d.getMinutes()).padStart(2, '0');
+  return {
+    dateStr: `${dd}/${mm}/${yy}`,
+    timeStr: `${hh}:${min}`,
+    isoDate: `${yyyy}-${mm}-${dd}`
+  };
+}
+
 function fmtDate(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString(getLocale(), {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
+  const { dateStr, timeStr } = formatDateParts(d);
+  return `${dateStr}, ${timeStr}`;
 }
 
-function toLocalDatetimeInputValue(date = new Date()) {
-  const d = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-  return d.toISOString().slice(0, 16);
+function setDateTimeInputs(date = new Date()) {
+  const { dateStr, timeStr, isoDate } = formatDateParts(date);
+  els.inputDateText.value = dateStr;
+  els.inputTimeText.value = timeStr;
+  els.inputNativeDatePicker.value = isoDate;
+}
+
+function parseDateTimeInputs() {
+  const dateRaw = els.inputDateText.value.trim();
+  const timeRaw = els.inputTimeText.value.trim();
+
+  const dMatch = dateRaw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
+  const tMatch = timeRaw.match(/^(\d{1,2}):(\d{2})$/);
+  if (!dMatch || !tMatch) return null;
+
+  const day = Number(dMatch[1]);
+  const month = Number(dMatch[2]);
+  const year = dMatch[3].length === 2 ? 2000 + Number(dMatch[3]) : Number(dMatch[3]);
+  const hours = Number(tMatch[1]);
+  const minutes = Number(tMatch[2]);
+
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+
+  const candidate = new Date(year, month - 1, day, hours, minutes, 0, 0);
+  if (
+    candidate.getFullYear() !== year ||
+    candidate.getMonth() !== month - 1 ||
+    candidate.getDate() !== day
+  ) {
+    return null;
+  }
+  return candidate.toISOString();
 }
 
 function showToast(message) {
@@ -761,7 +803,7 @@ function prepareNewForm() {
   els.editingId.value = '';
   els.fillupForm.reset();
   els.inputFullTank.checked = true;
-  els.inputDate.value = toLocalDatetimeInputValue();
+  setDateTimeInputs(new Date());
   els.livePricePerLiter.textContent = '-- €/L';
   els.formError.classList.add('hidden');
   els.ocrPreviewBox.classList.add('hidden');
@@ -785,7 +827,7 @@ function startEditFillup(id) {
   els.inputPricePerLiter.value = '';
   els.inputStation.value = item.station || '';
   els.inputFullTank.checked = item.fullTank !== false;
-  els.inputDate.value = toLocalDatetimeInputValue(new Date(item.date));
+  setDateTimeInputs(new Date(item.date));
   els.inputNotes.value = item.notes || '';
   updateFuelGradeUI(item.fuelGrade || 'Απλό');
   setKmMode(item.kmMode || 'odometer');
@@ -825,9 +867,11 @@ async function handleFormSubmit(e) {
   }
 
   const vehicle = getActiveVehicle();
-  const dateIso = els.inputDate.value
-    ? new Date(els.inputDate.value).toISOString()
-    : new Date().toISOString();
+  const dateIso = parseDateTimeInputs();
+  if (!dateIso) {
+    showFormError(t('errDateTime'));
+    return;
+  }
 
   const editingId = els.editingId.value;
   const nowIso = new Date().toISOString();
@@ -1639,6 +1683,39 @@ function bindEvents() {
   els.inputLiters.addEventListener('input', () => updateLivePrice('liters'));
   els.inputPricePerLiter.addEventListener('input', () => updateLivePrice('price'));
   els.inputKm.addEventListener('input', updateKmHint);
+
+  els.inputDateText.addEventListener('input', () => {
+    const digits = els.inputDateText.value.replace(/\D/g, '').slice(0, 6);
+    if (digits.length <= 2) {
+      els.inputDateText.value = digits;
+    } else if (digits.length <= 4) {
+      els.inputDateText.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    } else {
+      els.inputDateText.value = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+    }
+    const iso = parseDateTimeInputs();
+    if (iso) {
+      els.inputNativeDatePicker.value = formatDateParts(new Date(iso)).isoDate;
+    }
+  });
+
+  els.inputTimeText.addEventListener('input', () => {
+    const digits = els.inputTimeText.value.replace(/\D/g, '').slice(0, 4);
+    if (digits.length <= 2) {
+      els.inputTimeText.value = digits;
+    } else {
+      els.inputTimeText.value = `${digits.slice(0, 2)}:${digits.slice(2)}`;
+    }
+  });
+
+  els.inputNativeDatePicker.addEventListener('change', () => {
+    const val = els.inputNativeDatePicker.value;
+    if (!val) return;
+    const parts = val.split('-');
+    if (parts.length === 3) {
+      els.inputDateText.value = `${parts[2]}/${parts[1]}/${parts[0].slice(-2)}`;
+    }
+  });
 
   els.historySearch.addEventListener('input', () => renderHistory());
   els.historyGradeFilter.addEventListener('change', () => renderHistory());

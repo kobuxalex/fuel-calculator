@@ -54,7 +54,8 @@ export const TRANSLATIONS = {
     prevOdoPlaceholder: 'Last: {odo}',
     fuelLabel: 'Fuel ({baseFuel})',
     fullTank: 'Full tank',
-    dateLabel: 'Date',
+    dateLabel: 'Date & Time',
+    dateFormatPlaceholder: 'DD/MM/YY',
     notesLabel: 'Notes (optional)',
     notesPlaceholder: 'e.g. highway trip, discount...',
     saveBtn: 'Save',
@@ -78,6 +79,7 @@ export const TRANSLATIONS = {
     errAmount: 'Enter a valid amount in euros (e.g. 45.00).',
     errLiters: 'Enter valid fuel liters (e.g. 25.50).',
     errStation: 'Enter or select a gas station.',
+    errDateTime: 'Enter a valid date (DD/MM/YY) and 24h time (HH:MM).',
 
     // Fuel grades & base fuels
     basePetrol: 'Petrol',
@@ -254,7 +256,8 @@ export const TRANSLATIONS = {
     prevOdoPlaceholder: 'Προηγούμενο: {odo}',
     fuelLabel: 'Καύσιμο ({baseFuel})',
     fullTank: 'Φουλ γέμισμα',
-    dateLabel: 'Ημερομηνία',
+    dateLabel: 'Ημερομηνία & Ώρα',
+    dateFormatPlaceholder: 'ΗΗ/ΜΜ/ΕΕ',
     notesLabel: 'Σημειώσεις (προαιρετικό)',
     notesPlaceholder: 'π.χ. ταξίδι, προσφορά...',
     saveBtn: 'Αποθήκευση',
@@ -278,6 +281,7 @@ export const TRANSLATIONS = {
     errAmount: 'Βάλε έγκυρο ποσό σε ευρώ (π.χ. 45,00).',
     errLiters: 'Βάλε έγκυρα λίτρα καυσίμου (π.χ. 25,50).',
     errStation: 'Γράψε ή επίλεξε πρατήριο.',
+    errDateTime: 'Βάλε έγκυρη ημερομηνία (ΗΗ/ΜΜ/ΕΕ) και 24ωρη ώρα (ΩΩ:ΛΛ).',
 
     // Fuel grades & base fuels
     basePetrol: 'Βενζίνη',
