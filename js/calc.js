@@ -40,6 +40,9 @@ export function enrichFillups(fillups) {
 
     let litersPer100km = null;
     let costPer100km = null;
+    let cycleDistanceKm = null;
+    let cycleLiters = null;
+    let cycleEur = null;
 
     if (entry.fullTank) {
       let cycleDistance = null;
@@ -53,30 +56,31 @@ export function enrichFillups(fillups) {
         cycleDistance = pendingTripKm + distanceKm;
       }
 
-      const cycleLiters = pendingLiters + entry.liters;
-      const cycleEur = pendingEur + entry.amountEur;
+      const usedLiters = pendingLiters + entry.liters;
+      const usedEur = pendingEur + entry.amountEur;
 
-      if (cycleDistance != null && cycleDistance > 0 && cycleLiters > 0) {
-        litersPer100km = (cycleLiters / cycleDistance) * 100;
-        costPer100km = (cycleEur / cycleDistance) * 100;
+      if (cycleDistance != null && cycleDistance > 0 && usedLiters > 0) {
+        cycleDistanceKm = cycleDistance;
+        cycleLiters = usedLiters;
+        cycleEur = usedEur;
+        litersPer100km = (usedLiters / cycleDistance) * 100;
+        if (usedEur > 0) {
+          costPer100km = (usedEur / cycleDistance) * 100;
+        }
       }
 
       pendingLiters = 0;
       pendingEur = 0;
       pendingTripKm = 0;
       hasPriorFullOrTrip = true;
-      if (entry.odometerKm != null) {
-        lastFullOdometer = entry.odometerKm;
-      }
+      lastFullOdometer = entry.odometerKm != null ? entry.odometerKm : null;
     } else {
-      // Partial fill-up: accumulate until the next full tank
+      // Partial fill-up: accumulate only once a full-tank or trip baseline exists
       if (hasPriorFullOrTrip || (entry.kmMode === 'trip' && entry.tripKm > 0)) {
         pendingLiters += entry.liters;
         pendingEur += entry.amountEur;
         if (distanceKm != null) pendingTripKm += distanceKm;
         hasPriorFullOrTrip = true;
-      } else if (entry.odometerKm != null && lastFullOdometer == null) {
-        lastFullOdometer = entry.odometerKm;
       }
     }
 
@@ -84,6 +88,9 @@ export function enrichFillups(fillups) {
       ...entry,
       pricePerLiter,
       distanceKm,
+      cycleDistanceKm,
+      cycleLiters,
+      cycleEur,
       litersPer100km,
       costPer100km
     };
@@ -104,18 +111,24 @@ export function computeSummary(enrichedFillups, now = new Date()) {
   );
 
   const consumptionEntries = enrichedFillups.filter(
-    (f) => f.litersPer100km != null && f.litersPer100km > 0 && f.litersPer100km < 50
+    (f) =>
+      f.litersPer100km != null &&
+      f.litersPer100km > 0 &&
+      f.litersPer100km < 50 &&
+      f.cycleDistanceKm > 0
   );
+  const totalCycleDist = consumptionEntries.reduce((s, f) => s + f.cycleDistanceKm, 0);
+  const totalCycleLiters = consumptionEntries.reduce((s, f) => s + f.cycleLiters, 0);
+  const totalCycleEur = consumptionEntries.reduce((s, f) => s + (f.cycleEur || 0), 0);
+
   const avgConsumption =
-    consumptionEntries.length > 0
-      ? consumptionEntries.reduce((s, f) => s + f.litersPer100km, 0) /
-        consumptionEntries.length
+    totalCycleDist > 0 && totalCycleLiters > 0
+      ? (totalCycleLiters / totalCycleDist) * 100
       : null;
 
   const avgCostPer100km =
-    consumptionEntries.length > 0
-      ? consumptionEntries.reduce((s, f) => s + (f.costPer100km || 0), 0) /
-        consumptionEntries.length
+    totalCycleDist > 0 && totalCycleEur > 0
+      ? (totalCycleEur / totalCycleDist) * 100
       : null;
 
   const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;

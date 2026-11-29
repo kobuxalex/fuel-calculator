@@ -373,10 +373,13 @@ function renderFillupCard(item, vehicle, { compact = false } = {}) {
   if (item.odometerKm != null) {
     tags.push(`<span class="tag">${fmtInt(item.odometerKm)} km</span>`);
   }
-  if (item.litersPer100km != null && item.litersPer100km > 0) {
+  if (item.litersPer100km != null && item.litersPer100km > 0 && item.litersPer100km < 50) {
     tags.push(
       `<span class="tag tag-green">${fmtNum(item.litersPer100km, 1)} L/100km</span>`
     );
+    if (item.costPer100km != null && item.costPer100km > 0) {
+      tags.push(`<span class="tag">${fmtNum(item.costPer100km, 2)} €/100km</span>`);
+    }
   }
   if (!item.fullTank) {
     tags.push(`<span class="tag">${escapeHtml(t('partial'))}</span>`);
@@ -449,12 +452,11 @@ function renderAll() {
 
   if (summary.avgConsumption != null) {
     els.heroConsumption.innerHTML = `${fmtNum(summary.avgConsumption, 1)} <small>L/100</small>`;
-    els.heroCostPer100.textContent =
-      summary.avgCostPer100km != null ? `${fmtNum(summary.avgCostPer100km, 2)} €` : '-- €';
   } else {
     els.heroConsumption.innerHTML = `-- <small>L/100</small>`;
-    els.heroCostPer100.textContent = '-- €';
   }
+  els.heroCostPer100.textContent =
+    summary.avgCostPer100km != null ? `${fmtNum(summary.avgCostPer100km, 2)} €` : '-- €';
 
   if (summary.count === 0) {
     els.heroMeta.textContent = t('heroEmpty');
