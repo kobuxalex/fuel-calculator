@@ -1137,3 +1137,57 @@ export function findBestEngineIndex(engines, query) {
   });
   return bestIdx;
 }
+
+// Keep brands sorted alphabetically A-Z for easy browsing
+CAR_CATALOG.sort((a, b) => a.brand.localeCompare(b.brand, 'en'));
+
+const BRAND_LOGO_SLUGS = {
+  Abarth: 'abarth',
+  'Alfa Romeo': 'alfaromeo',
+  Audi: 'audi',
+  BMW: 'bmw',
+  BYD: 'byd',
+  Chevrolet: 'chevrolet',
+  Chrysler: 'chrysler',
+  Citroën: 'citroen',
+  Cupra: 'cupra',
+  Dacia: 'dacia',
+  Daihatsu: 'daihatsu',
+  Dodge: 'dodge',
+  'DS Automobiles': 'dsautomobiles',
+  Fiat: 'fiat',
+  Ford: 'ford',
+  Honda: 'honda',
+  Hyundai: 'hyundai',
+  Infiniti: 'infiniti',
+  Jaguar: 'jaguar',
+  Jeep: 'jeep',
+  Kia: 'kia',
+  Lada: 'lada',
+  Lancia: 'lancia',
+  'Land Rover': 'landrover',
+  Lexus: 'lexus',
+  Mazda: 'mazda',
+  'Mercedes-Benz': 'mercedes',
+  MG: 'mg',
+  MINI: 'mini',
+  Mitsubishi: 'mitsubishi',
+  Nissan: 'nissan',
+  Opel: 'opel',
+  Peugeot: 'peugeot',
+  Porsche: 'porsche',
+  Renault: 'renault',
+  SEAT: 'seat',
+  Škoda: 'skoda',
+  Smart: 'smart',
+  Subaru: 'subaru',
+  Suzuki: 'suzuki',
+  Toyota: 'toyota',
+  Volkswagen: 'volkswagen',
+  Volvo: 'volvo'
+};
+
+export function getBrandLogoUrl(brandName) {
+  const slug = BRAND_LOGO_SLUGS[brandName];
+  return slug ? `https://cdn.simpleicons.org/${slug}/ffffff` : '';
+}

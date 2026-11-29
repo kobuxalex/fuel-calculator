@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fuellog-v8';
+const CACHE_NAME = 'fuellog-v9';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -18,7 +18,15 @@ const APP_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        APP_ASSETS.map((asset) =>
+          fetch(asset, { cache: 'no-cache' })
+            .then((res) => (res.ok ? cache.put(asset, res) : null))
+            .catch(() => null)
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -44,32 +52,36 @@ self.addEventListener('fetch', (event) => {
   const isOcrCdn = url.hostname === 'cdn.jsdelivr.net';
   if (!isSameOrigin && !isOcrCdn) return;
 
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) {
-        if (isSameOrigin) {
-          fetch(event.request)
-            .then((response) => {
-              if (response && response.ok) {
-                caches.open(CACHE_NAME).then((cache) => {
-                  cache.put(event.request, response);
-                });
-              }
-            })
-            .catch(() => {});
-        }
-        return cached;
-      }
-
-      return fetch(event.request)
-        .then((response) => {
+  // Cache-first for heavy external OCR assets
+  if (isOcrCdn) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }
           return response;
-        })
-        .catch(() => (isSameOrigin ? caches.match('./index.html') : Response.error()));
-    })
+        });
+      })
+    );
+    return;
+  }
+
+  // Network-first for same-origin app shell so ES modules stay version-consistent when online,
+  // while falling back cleanly to cache when offline at a gas station.
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() =>
+        caches.match(event.request).then((cached) => cached || caches.match('./index.html'))
+      )
   );
 });

@@ -1324,6 +1324,13 @@ body {
   flex-shrink: 0;
 }
 
+.brand-logo-img {
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
+  display: block;
+}
+
 .brand-tile-name {
   font-weight: 700;
   font-size: 0.9rem;

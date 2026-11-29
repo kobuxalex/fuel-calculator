@@ -19,6 +19,7 @@ import {
   CAR_COLORS,
   BODY_LABELS,
   getCarIllustrationSvg,
+  getBrandLogoUrl,
   fetchCarPhoto,
   searchCarCatalog,
   searchBrandModels,
@@ -860,9 +861,13 @@ function renderBrandSearchResultsHtml() {
         ${filteredBrands
           .map((b) => {
             const initials = b.brand.slice(0, 2).toUpperCase();
+            const logoUrl = getBrandLogoUrl(b.brand);
+            const badgeInner = logoUrl
+              ? `<img src="${escapeHtml(logoUrl)}" alt="" class="brand-logo-img" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'" /><span style="display:none;">${escapeHtml(initials)}</span>`
+              : `<span>${escapeHtml(initials)}</span>`;
             return `
               <button type="button" class="brand-tile" data-pick-brand="${escapeHtml(b.brand)}">
-                <span class="brand-monogram" style="background:${b.accent};">${escapeHtml(initials)}</span>
+                <span class="brand-monogram" style="background:${b.accent};">${badgeInner}</span>
                 <div style="min-width:0;">
                   <div class="brand-tile-name">${escapeHtml(b.brand)}</div>
                   <div class="brand-tile-meta">${b.models.length} μοντέλα</div>
@@ -1869,7 +1874,8 @@ bindCropInteractions();
 async function registerSW() {
   if ('serviceWorker' in navigator) {
     try {
-      await navigator.serviceWorker.register('./sw.js');
+      const reg = await navigator.serviceWorker.register('./sw.js');
+      reg.update().catch(() => {});
     } catch {
       // Service worker registration failed
     }
