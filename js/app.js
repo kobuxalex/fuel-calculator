@@ -1,6 +1,7 @@
 import {
   loadState,
   saveState,
+  clearAllState,
   generateId,
   buildExportJSON,
   parseImportJSON,
@@ -130,6 +131,7 @@ const els = {
   exportJsonBtn: document.getElementById('exportJsonBtn'),
   exportCsvBtn: document.getElementById('exportCsvBtn'),
   importJsonInput: document.getElementById('importJsonInput'),
+  clearAllDataBtn: document.getElementById('clearAllDataBtn'),
 
   // Modal & Toast
   vehicleModal: document.getElementById('vehicleModal'),
@@ -1857,6 +1859,17 @@ function bindEvents() {
     } finally {
       e.target.value = '';
     }
+  });
+
+  els.clearAllDataBtn.addEventListener('click', async () => {
+    if (!confirm(t('confirmClearAllData'))) return;
+    state = await clearAllState({
+      theme: state.settings.theme,
+      lang: getLang()
+    });
+    prepareNewForm();
+    renderAll();
+    showToast(t('allDataCleared'));
   });
 
   window.addEventListener('online', updateOnlineBadge);

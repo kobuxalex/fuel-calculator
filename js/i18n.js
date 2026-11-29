@@ -128,6 +128,9 @@ export const TRANSLATIONS = {
     exportCsv: 'Export Excel (CSV)',
     saveBackup: 'Save Backup (JSON)',
     restoreBackup: 'Restore Backup (JSON)',
+    clearAllData: 'Delete All Data',
+    confirmClearAllData: 'Delete ALL vehicles and fill-ups? This action cannot be undone.',
+    allDataCleared: 'All data deleted.',
     settingsFooter:
       'All data is stored locally on your device and works 100% offline. To install on iPhone: Safari → Share (⎋) → Add to Home Screen.',
     jsonDownloaded: 'Backup JSON downloaded!',
@@ -327,6 +330,9 @@ export const TRANSLATIONS = {
     exportCsv: 'Εξαγωγή Excel (CSV)',
     saveBackup: 'Αποθήκευση Backup (JSON)',
     restoreBackup: 'Επαναφορά Backup (JSON)',
+    clearAllData: 'Διαγραφή Όλων των Δεδομένων',
+    confirmClearAllData: 'Να διαγραφούν ΟΛΑ τα οχήματα και τα γεμίσματα; Η ενέργεια δεν αναιρείται.',
+    allDataCleared: 'Όλα τα δεδομένα διαγράφηκαν.',
     settingsFooter:
       'Όλα τα δεδομένα αποθηκεύονται τοπικά στο iPhone σου και λειτουργούν 100% offline. Για εγκατάσταση: Safari → Κοινοποίηση (⎋) → Προσθήκη στην Οθόνη Αφετηρίας.',
     jsonDownloaded: 'Το backup JSON κατέβηκε!',

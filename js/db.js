@@ -198,6 +198,39 @@ export async function saveState(state) {
   return normalized;
 }
 
+export async function clearAllState({ theme = 'auto', lang = 'en' } = {}) {
+  try {
+    localStorage.removeItem(LS_MIRROR_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+
+  try {
+    const db = await openIDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('app_state', 'readwrite');
+      const store = tx.objectStore('app_state');
+      const req = store.clear();
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+  } catch {
+    // IndexedDB unavailable or clear failed
+  }
+
+  return saveState({
+    vehicles: [clone(DEFAULT_VEHICLE)],
+    fillups: [],
+    settings: {
+      activeVehicleId: DEFAULT_VEHICLE.id,
+      theme: ['auto', 'dark', 'light'].includes(theme) ? theme : 'auto',
+      lang: lang === 'el' ? 'el' : 'en',
+      iosHintDismissed: false
+    }
+  });
+}
+
 export function buildExportJSON(state) {
   return JSON.stringify(
     {
