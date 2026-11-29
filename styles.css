@@ -98,10 +98,9 @@ body {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  padding-top: env(safe-area-inset-top);
 }
 
-/* Minimal Frosted Navigation Bar */
+/* Minimal Frosted Navigation Bar with generous iPhone / Liquid Glass top clearance */
 .topbar {
   position: sticky;
   top: 0;
@@ -110,7 +109,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 16px;
+  padding: calc(22px + env(safe-area-inset-top)) 16px 14px;
   background: var(--nav-bg);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
@@ -215,7 +214,7 @@ body {
 /* Main Content */
 .main-content {
   flex: 1;
-  padding: 12px 16px calc(92px + env(safe-area-inset-bottom));
+  padding: 18px 16px calc(100px + env(safe-area-inset-bottom));
 }
 
 .view {
@@ -576,7 +575,7 @@ body {
 
 /* Fast 1-Screen Form */
 .form-group {
-  margin-bottom: 11px;
+  margin-bottom: 16px;
 }
 
 .ios-input-split {
@@ -585,10 +584,10 @@ body {
 }
 
 .ios-input-cell {
-  padding: 10px 14px;
+  padding: 13px 16px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .ios-input-cell:first-child {
@@ -597,7 +596,7 @@ body {
 
 .ios-input-cell label,
 .ios-field-row label {
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--text-2);
 }
@@ -610,7 +609,7 @@ body {
   font-size: 1.4rem;
   font-weight: 700;
   font-family: inherit;
-  padding: 2px 0;
+  padding: 3px 0;
   outline: none;
 }
 
@@ -619,28 +618,28 @@ body {
 }
 
 .compact-row {
-  min-height: 40px;
-  padding: 7px 14px;
+  min-height: 44px;
+  padding: 9px 16px;
 }
 
 .inline-price-input {
-  width: 92px;
+  width: 96px;
   border: none;
   border-radius: 8px;
   background: var(--fill);
   color: var(--text);
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   font-family: inherit;
-  padding: 5px 8px;
+  padding: 6px 9px;
   text-align: right;
   outline: none;
 }
 
 .ios-field-row {
-  padding: 10px 14px;
+  padding: 13px 16px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .ios-field-row input[type="text"],
@@ -652,7 +651,7 @@ body {
   font-size: 1.05rem;
   font-weight: 500;
   font-family: inherit;
-  padding: 2px 0;
+  padding: 3px 0;
   outline: none;
 }
 
@@ -665,10 +664,14 @@ body {
 
 .station-strip {
   display: flex;
-  gap: 6px;
+  gap: 7px;
   overflow-x: auto;
-  padding: 0 14px 10px;
+  padding: 2px 16px 13px;
   scrollbar-width: none;
+}
+
+.submit-btn {
+  margin-top: 4px;
 }
 
 .station-strip::-webkit-scrollbar {

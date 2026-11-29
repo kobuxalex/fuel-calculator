@@ -170,27 +170,24 @@
             </div>
           </div>
 
-          <!-- Optional Details (Collapsed for speed!) -->
-          <details class="ios-details" id="moreOptionsDetails">
-            <summary>Περισσότερα (Φουλ γέμισμα, Ημερομηνία, Σημειώσεις)</summary>
-            <div class="ios-group" style="margin-top: 8px; margin-bottom: 0;">
-              <label class="ios-row" for="inputFullTank" style="cursor:pointer;">
-                <span class="ios-row-label">Φουλ γέμισμα</span>
-                <span class="ios-switch-wrap">
-                  <input type="checkbox" id="inputFullTank" checked />
-                  <span class="ios-switch"></span>
-                </span>
-              </label>
-              <div class="ios-row">
-                <label class="ios-row-label" for="inputDate">Ημερομηνία</label>
-                <input type="datetime-local" id="inputDate" class="ios-date-input" />
-              </div>
-              <div class="ios-field-row">
-                <label for="inputNotes">Σημειώσεις</label>
-                <input type="text" id="inputNotes" placeholder="π.χ. ταξίδι..." />
-              </div>
+          <!-- Group 4: Full Tank, Date & Notes (Always Visible) -->
+          <div class="ios-group form-group">
+            <label class="ios-row" for="inputFullTank" style="cursor:pointer;">
+              <span class="ios-row-label">Φουλ γέμισμα</span>
+              <span class="ios-switch-wrap">
+                <input type="checkbox" id="inputFullTank" checked />
+                <span class="ios-switch"></span>
+              </span>
+            </label>
+            <div class="ios-row">
+              <label class="ios-row-label" for="inputDate">Ημερομηνία</label>
+              <input type="datetime-local" id="inputDate" class="ios-date-input" />
             </div>
-          </details>
+            <div class="ios-field-row">
+              <label for="inputNotes">Σημειώσεις (προαιρετικό)</label>
+              <input type="text" id="inputNotes" placeholder="π.χ. ταξίδι, προσφορά..." />
+            </div>
+          </div>
 
           <div id="formError" class="form-error hidden"></div>
 

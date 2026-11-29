@@ -97,7 +97,6 @@ const els = {
   fuelGradeGroup: document.getElementById('fuelGradeGroup'),
   gradeSimpleBtn: document.getElementById('gradeSimpleBtn'),
   gradeSuperBtn: document.getElementById('gradeSuperBtn'),
-  moreOptionsDetails: document.getElementById('moreOptionsDetails'),
   inputFullTank: document.getElementById('inputFullTank'),
   inputDate: document.getElementById('inputDate'),
   inputNotes: document.getElementById('inputNotes'),
@@ -666,7 +665,6 @@ function prepareNewForm() {
   els.formError.classList.add('hidden');
   els.ocrPreviewBox.classList.add('hidden');
   els.ocrCandidateChips.innerHTML = '';
-  if (els.moreOptionsDetails) els.moreOptionsDetails.open = false;
   updateFuelGradeUI(vehicle.defaultGrade || 'Απλό');
   setKmMode(vehicle.defaultKmMode || 'odometer');
   renderStationChips();
@@ -680,7 +678,6 @@ function startEditFillup(id) {
   els.formTitle.textContent = 'Επεξεργασία';
   els.submitFillupBtn.textContent = 'Ενημέρωση';
   els.cancelEditBtn.classList.remove('hidden');
-  if (els.moreOptionsDetails) els.moreOptionsDetails.open = true;
   els.editingId.value = item.id;
   els.inputAmount.value = item.amountEur.toFixed(2).replace('.', ',');
   els.inputLiters.value = item.liters.toFixed(2).replace('.', ',');
