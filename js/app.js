@@ -862,7 +862,7 @@ function renderVehicleModal() {
   }
 
   if (step === 'brands') {
-    els.vehicleModalTitle.textContent = 'Επίλεξε Μάρκα';
+    els.vehicleModalTitle.textContent = 'Επίλεξε Όχημα';
     const hasRealCar = state.vehicles.some((v) => !v.isUnconfigured);
     els.pickerBackBtn.classList.toggle('hidden', !hasRealCar);
 
@@ -871,26 +871,72 @@ function renderVehicleModal() {
       `${b.brand} ${b.country}`.toLocaleLowerCase('el-GR').includes(q)
     );
 
+    const directModelMatches = [];
+    if (q.length >= 2) {
+      for (const b of CAR_CATALOG) {
+        for (const m of b.models) {
+          const hay = `${b.brand} ${m.name} ${m.engines.map((e) => e.name).join(' ')}`.toLocaleLowerCase('el-GR');
+          if (hay.includes(q)) {
+            directModelMatches.push({ brandObj: b, modelObj: m });
+          }
+        }
+      }
+    }
+
     els.vehicleModalBody.innerHTML = `
-      <input type="search" class="picker-search" id="brandSearchInput" placeholder="Αναζήτηση μάρκας (π.χ. Toyota, VW, Peugeot)..." value="${escapeHtml(pickerState.brandSearch)}" />
-      <div class="brand-grid">
-        ${filteredBrands
-          .map((b) => {
-            const initials = b.brand.slice(0, 2).toUpperCase();
-            return `
-              <button type="button" class="brand-tile" data-pick-brand="${escapeHtml(b.brand)}">
-                <span class="brand-monogram" style="background:${b.accent};">${escapeHtml(initials)}</span>
-                <div style="min-width:0;">
-                  <div class="brand-tile-name">${escapeHtml(b.brand)}</div>
-                  <div class="brand-tile-meta">${b.models.length} μοντέλα</div>
+      <input type="search" class="picker-search" id="brandSearchInput" placeholder="Αναζήτηση μάρκας ή μοντέλου (π.χ. Punto Evo, Yaris)..." value="${escapeHtml(pickerState.brandSearch)}" />
+      ${
+        directModelMatches.length > 0
+          ? `
+        <div class="field" style="margin-bottom: 12px;">
+          <label>Άμεσα αποτελέσματα μοντέλων (${directModelMatches.length})</label>
+          <div class="model-list">
+            ${directModelMatches
+              .slice(0, 14)
+              .map(
+                ({ brandObj, modelObj }) => `
+              <button type="button" class="model-row" data-direct-brand="${escapeHtml(brandObj.brand)}" data-direct-model="${escapeHtml(modelObj.name)}">
+                <div class="model-row-thumb">${getCarIllustrationSvg(modelObj.body, brandObj.accent)}</div>
+                <div style="flex:1; min-width:0;">
+                  <div class="brand-tile-name">${escapeHtml(brandObj.brand)} ${escapeHtml(modelObj.name)}</div>
+                  <div class="brand-tile-meta">${escapeHtml(BODY_LABELS[modelObj.body] || modelObj.body)} • ${modelObj.engines.length} κινητήρες</div>
                 </div>
+                <span class="active-car-chevron">›</span>
               </button>
-            `;
-          })
-          .join('')}
-      </div>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      `
+          : ''
+      }
+      ${
+        filteredBrands.length > 0
+          ? `
+        <div class="brand-grid">
+          ${filteredBrands
+            .map((b) => {
+              const initials = b.brand.slice(0, 2).toUpperCase();
+              return `
+                <button type="button" class="brand-tile" data-pick-brand="${escapeHtml(b.brand)}">
+                  <span class="brand-monogram" style="background:${b.accent};">${escapeHtml(initials)}</span>
+                  <div style="min-width:0;">
+                    <div class="brand-tile-name">${escapeHtml(b.brand)}</div>
+                    <div class="brand-tile-meta">${b.models.length} μοντέλα</div>
+                  </div>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      `
+          : directModelMatches.length === 0
+          ? `<div class="empty-state">Δεν βρέθηκε μάρκα ή μοντέλο για «${escapeHtml(pickerState.brandSearch)}».</div>`
+          : ''
+      }
       <button type="button" class="secondary-btn" id="openCustomCarBtn" style="width:100%; margin-top:12px;">
-        Δεν βρίσκεις τη μάρκα; Χειροκίνητη εισαγωγή
+        Δεν βρίσκεις το μοντέλο; Χειροκίνητη εισαγωγή
       </button>
     `;
     return;
@@ -1308,6 +1354,43 @@ function bindEvents() {
     if (e.target.id === 'openCustomCarBtn') {
       pickerState.step = 'custom';
       renderVehicleModal();
+      return;
+    }
+
+    const directRow = e.target.closest('[data-direct-brand]');
+    if (directRow) {
+      const brandName = directRow.dataset.directBrand;
+      const modelName = directRow.dataset.directModel;
+      const brandObj = CAR_CATALOG.find((b) => b.brand === brandName) || null;
+      const modelObj = brandObj?.models.find((m) => m.name === modelName) || null;
+      if (brandObj && modelObj) {
+        pickerState.selectedBrand = brandObj;
+        pickerState.selectedModel = modelObj;
+        pickerState.selectedEngineIdx = 0;
+        pickerState.selectedColor = brandObj.accent || '#10b981';
+        pickerState.previewPhotoUrl = '';
+        pickerState.customPhotoDataUrl = '';
+        pickerState.step = 'engine';
+        renderVehicleModal();
+
+        fetchCarPhoto(brandObj.brand, modelName).then((url) => {
+          if (
+            url &&
+            pickerState.step === 'engine' &&
+            pickerState.selectedModel?.name === modelName
+          ) {
+            pickerState.previewPhotoUrl = url;
+            const previewBox = document.getElementById('modalCarPreviewPhoto');
+            if (previewBox && !pickerState.customPhotoDataUrl) {
+              const svg = getCarIllustrationSvg(
+                pickerState.selectedModel.body,
+                pickerState.selectedColor
+              );
+              previewBox.innerHTML = `<img src="${escapeHtml(url)}" alt="${escapeHtml(modelName)}" onerror="this.parentElement.innerHTML=decodeURIComponent('${encodeURIComponent(svg)}')" />`;
+            }
+          }
+        });
+      }
       return;
     }
 

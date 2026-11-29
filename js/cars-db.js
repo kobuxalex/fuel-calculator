@@ -1,6 +1,6 @@
 /**
- * Built-in catalog of global car brands, models, body styles, and real engine types,
- * plus offline SVG vehicle illustrations and online Wikipedia car photo lookup.
+ * Comprehensive catalog of car brands, models (including European/Greek generations),
+ * and real engine variants, plus offline SVG silhouettes & Wikipedia photo lookup.
  */
 
 const B = 'Βενζίνη';
@@ -8,45 +8,67 @@ const D = 'Diesel';
 const L = 'LPG';
 
 const E = {
-  petrolSmall: [
-    { name: '1.0 Ατμοσφαιρικός (65-75hp)', fuel: B },
-    { name: '1.0 Turbo (90-115hp)', fuel: B },
-    { name: '1.2 / 1.4 Βενζίνη (80-110hp)', fuel: B },
-    { name: '1.0 / 1.2 LPG (Εργοστασιακό)', fuel: L }
-  ],
-  compactMix: [
-    { name: '1.0 Turbo (100-115hp)', fuel: B },
-    { name: '1.2 Turbo (100-130hp)', fuel: B },
-    { name: '1.5 / 1.6 Hybrid (116-140hp)', fuel: B },
-    { name: '1.5 / 1.6 Diesel (100-130hp)', fuel: D },
-    { name: 'LPG / Υγραέριο', fuel: L }
-  ],
-  vwGroupCompact: [
+  vwCompact: [
     { name: '1.0 TSI (95-115hp)', fuel: B },
-    { name: '1.5 TSI / eTSI (130-150hp)', fuel: B },
+    { name: '1.2 TSI (85-110hp)', fuel: B },
+    { name: '1.4 TSI / 1.5 TSI / eTSI (122-150hp)', fuel: B },
+    { name: '1.4 / 1.6 Ατμοσφαιρικός (75-105hp)', fuel: B },
     { name: '2.0 TSI GTI/R (200-320hp)', fuel: B },
-    { name: '1.6 TDI (115hp)', fuel: D },
-    { name: '2.0 TDI (150-200hp)', fuel: D }
+    { name: '1.6 TDI (90-115hp)', fuel: D },
+    { name: '1.9 / 2.0 TDI (105-200hp)', fuel: D }
   ],
-  suvMix: [
-    { name: '1.2 / 1.3 Turbo (130-160hp)', fuel: B },
-    { name: '1.5 / 1.6 Turbo (150-190hp)', fuel: B },
-    { name: '1.6 / 2.0 Hybrid / PHEV', fuel: B },
-    { name: '1.5 / 1.6 Diesel (115-136hp)', fuel: D },
-    { name: '2.0 Diesel (150-200hp)', fuel: D }
+  vwPremium: [
+    { name: '1.4 / 1.5 TSI / TFSI (125-150hp)', fuel: B },
+    { name: '1.8 / 2.0 TSI / TFSI (160-265hp)', fuel: B },
+    { name: 'Plug-in Hybrid (TFSI e / GTE)', fuel: B },
+    { name: '1.6 TDI (105-116hp)', fuel: D },
+    { name: '2.0 TDI (140-204hp)', fuel: D },
+    { name: '3.0 V6 TDI', fuel: D }
   ],
-  premiumSedanSuv: [
-    { name: '1.5 / 1.6 Turbo Βενζίνη', fuel: B },
-    { name: '2.0 Turbo Βενζίνη', fuel: B },
-    { name: 'Plug-in Hybrid (Βενζίνη)', fuel: B },
-    { name: '2.0 Diesel (150-200hp)', fuel: D },
-    { name: '3.0 Diesel / Βενζίνη', fuel: D }
+  bmwSmall: [
+    { name: '1.5 / 1.6 Βενζίνη (114i/116i/118i)', fuel: B },
+    { name: '2.0 Βενζίνη (120i/125i/M135i)', fuel: B },
+    { name: '1.5 Diesel (114d/116d)', fuel: D },
+    { name: '2.0 Diesel (118d/120d/125d)', fuel: D }
+  ],
+  bmwMid: [
+    { name: '1.6 / 2.0 Βενζίνη (316i/318i/320i)', fuel: B },
+    { name: '2.0 / 3.0 Βενζίνη (328i/330i/340i)', fuel: B },
+    { name: 'Plug-in Hybrid (320e/330e)', fuel: B },
+    { name: '2.0 Diesel (316d/318d/320d)', fuel: D },
+    { name: '3.0 Diesel (330d/335d)', fuel: D }
+  ],
+  mercCompact: [
+    { name: '1.3 / 1.6 Turbo Βενζίνη (A160/A180/A200)', fuel: B },
+    { name: '1.5 / 1.7 / 2.0 Βενζίνη (Παλαιότερα)', fuel: B },
+    { name: '2.0 Turbo (A250/AMG)', fuel: B },
+    { name: 'Plug-in Hybrid (A250e)', fuel: B },
+    { name: '1.5 Diesel (A160d/A180d)', fuel: D },
+    { name: '1.8 / 2.0 / 2.1 Diesel (A200d/A220d)', fuel: D }
+  ],
+  mercMid: [
+    { name: '1.5 / 1.6 / 1.8 Kompressor-Turbo (C180/C200)', fuel: B },
+    { name: '2.0 Turbo (C250/C300)', fuel: B },
+    { name: 'Plug-in Hybrid (C300e/C300de)', fuel: B },
+    { name: '1.6 / 2.0 / 2.1 Diesel (C180d/C200d/C220d)', fuel: D },
+    { name: '3.0 V6 Diesel', fuel: D }
   ],
   pickup: [
     { name: '2.0 / 2.2 Diesel', fuel: D },
-    { name: '2.4 / 2.8 Diesel', fuel: D },
+    { name: '2.4 / 2.5 / 2.8 Diesel', fuel: D },
     { name: '3.0 V6 Diesel', fuel: D },
-    { name: 'Βενζίνη / V6', fuel: B }
+    { name: 'Βενζίνη', fuel: B }
+  ],
+  fiatPunto: [
+    { name: '1.2 8V (65/69hp)', fuel: B },
+    { name: '1.4 8V (77hp)', fuel: B },
+    { name: '1.4 16V / StarJet (95hp)', fuel: B },
+    { name: '1.4 MultiAir (105/135hp)', fuel: B },
+    { name: '1.4 T-Jet Turbo (120hp)', fuel: B },
+    { name: '0.9 TwinAir Turbo (85/105hp)', fuel: B },
+    { name: '1.3 MultiJet Diesel (75/85/95hp)', fuel: D },
+    { name: '1.6 / 1.9 MultiJet Diesel (120-130hp)', fuel: D },
+    { name: '1.4 EasyPower LPG (77hp)', fuel: L }
   ]
 };
 
@@ -63,20 +85,133 @@ export const CAR_COLORS = [
 
 export const CAR_CATALOG = [
   {
+    brand: 'Fiat',
+    country: 'Ιταλία',
+    accent: '#dc2626',
+    models: [
+      {
+        name: 'Panda',
+        body: 'city',
+        engines: [
+          { name: '1.0 FireFly Mild Hybrid (70hp)', fuel: B },
+          { name: '1.1 / 1.2 8V Fire (54-69hp)', fuel: B },
+          { name: '0.9 TwinAir (85hp)', fuel: B },
+          { name: '1.3 MultiJet Diesel (75/95hp)', fuel: D },
+          { name: '1.2 EasyPower LPG (69hp)', fuel: L }
+        ]
+      },
+      {
+        name: '500',
+        body: 'city',
+        engines: [
+          { name: '1.0 Mild Hybrid (70hp)', fuel: B },
+          { name: '1.2 8V (69hp)', fuel: B },
+          { name: '0.9 TwinAir (85/105hp)', fuel: B },
+          { name: '1.4 16V (100hp)', fuel: B },
+          { name: '1.3 MultiJet Diesel (75/95hp)', fuel: D },
+          { name: '1.2 EasyPower LPG (69hp)', fuel: L }
+        ]
+      },
+      { name: 'Punto Evo', body: 'hatchback', engines: E.fiatPunto },
+      { name: 'Grande Punto', body: 'hatchback', engines: E.fiatPunto },
+      { name: 'Punto (Mk1/Mk2/2012+)', body: 'hatchback', engines: E.fiatPunto },
+      {
+        name: 'Tipo',
+        body: 'hatchback',
+        engines: [
+          { name: '1.4 16V (95hp)', fuel: B },
+          { name: '1.4 T-Jet (120hp)', fuel: B },
+          { name: '1.0 FireFly Turbo (100hp)', fuel: B },
+          { name: '1.5 Hybrid (130hp)', fuel: B },
+          { name: '1.3 MultiJet (95hp)', fuel: D },
+          { name: '1.6 MultiJet (120/130hp)', fuel: D },
+          { name: '1.4 T-Jet LPG (120hp)', fuel: L }
+        ]
+      },
+      {
+        name: '500X',
+        body: 'suv',
+        engines: [
+          { name: '1.0 / 1.3 FireFly Turbo (120/150hp)', fuel: B },
+          { name: '1.4 MultiAir (140/170hp)', fuel: B },
+          { name: '1.6 E-Torq (110hp)', fuel: B },
+          { name: '1.5 Hybrid (130hp)', fuel: B },
+          { name: '1.3 MultiJet (95hp)', fuel: D },
+          { name: '1.6 / 2.0 MultiJet (120/140hp)', fuel: D }
+        ]
+      },
+      {
+        name: '500L',
+        body: 'wagon',
+        engines: [
+          { name: '1.4 16V / T-Jet (95/120hp)', fuel: B },
+          { name: '0.9 TwinAir (105hp)', fuel: B },
+          { name: '1.3 MultiJet (85/95hp)', fuel: D },
+          { name: '1.6 MultiJet (105/120hp)', fuel: D }
+        ]
+      },
+      {
+        name: 'Bravo',
+        body: 'hatchback',
+        engines: [
+          { name: '1.4 16V (90hp)', fuel: B },
+          { name: '1.4 T-Jet (120/150hp)', fuel: B },
+          { name: '1.4 MultiAir (140hp)', fuel: B },
+          { name: '1.6 / 1.9 / 2.0 MultiJet', fuel: D }
+        ]
+      },
+      {
+        name: '600',
+        body: 'suv',
+        engines: [{ name: '1.2 Hybrid (100/136hp)', fuel: B }]
+      },
+      {
+        name: 'Qubo / Fiorino',
+        body: 'wagon',
+        engines: [
+          { name: '1.4 8V (73-77hp)', fuel: B },
+          { name: '1.3 MultiJet (75/80/95hp)', fuel: D }
+        ]
+      },
+      {
+        name: 'Doblò',
+        body: 'wagon',
+        engines: [
+          { name: '1.4 8V / T-Jet (95/120hp)', fuel: B },
+          { name: '1.3 / 1.6 / 2.0 MultiJet', fuel: D }
+        ]
+      },
+      {
+        name: 'Seicento / Cinquecento',
+        body: 'city',
+        engines: [{ name: '0.9 / 1.1 Fire (39-54hp)', fuel: B }]
+      },
+      {
+        name: 'Stilo',
+        body: 'hatchback',
+        engines: [
+          { name: '1.2 / 1.4 / 1.6 / 1.8 Βενζίνη', fuel: B },
+          { name: '1.9 JTD / MultiJet Diesel', fuel: D }
+        ]
+      }
+    ]
+  },
+  {
     brand: 'Toyota',
     country: 'Ιαπωνία',
     accent: '#ef4444',
     models: [
-      { name: 'Aygo / Aygo X', body: 'city', engines: [{ name: '1.0 VVT-i (72hp)', fuel: B }] },
+      { name: 'Aygo / Aygo X', body: 'city', engines: [{ name: '1.0 VVT-i (68-72hp)', fuel: B }, { name: '1.4 D-4D (54hp)', fuel: D }] },
       {
         name: 'Yaris',
         body: 'hatchback',
         engines: [
-          { name: '1.0 VVT-i (72hp)', fuel: B },
-          { name: '1.5 VVT-i (125hp)', fuel: B },
-          { name: '1.5 Hybrid (116/130hp)', fuel: B },
-          { name: '1.4 D-4D (90hp)', fuel: D },
-          { name: '1.6 GR Yaris (261hp)', fuel: B }
+          { name: '1.0 VVT-i (69-72hp)', fuel: B },
+          { name: '1.3 / 1.33 VVT-i (87-99hp)', fuel: B },
+          { name: '1.5 VVT-i (111-125hp)', fuel: B },
+          { name: '1.5 Hybrid (100/116/130hp)', fuel: B },
+          { name: '1.4 D-4D (75/90hp)', fuel: D },
+          { name: '1.6 GR Yaris (261/280hp)', fuel: B }
         ]
       },
       { name: 'Yaris Cross', body: 'suv', engines: [{ name: '1.5 VVT-i (125hp)', fuel: B }, { name: '1.5 Hybrid (116/130hp)', fuel: B }] },
@@ -85,16 +220,17 @@ export const CAR_CATALOG = [
         body: 'hatchback',
         engines: [
           { name: '1.2 Turbo (116hp)', fuel: B },
-          { name: '1.6 Valvematic (132hp)', fuel: B },
-          { name: '1.8 / 2.0 Hybrid (140/196hp)', fuel: B },
-          { name: '1.4 / 2.0 D-4D', fuel: D }
+          { name: '1.33 / 1.4 / 1.6 VVT-i (97-132hp)', fuel: B },
+          { name: '1.8 / 2.0 Hybrid (122/140/196hp)', fuel: B },
+          { name: '1.4 / 2.0 D-4D (90-126hp)', fuel: D }
         ]
       },
+      { name: 'Corolla Cross', body: 'suv', engines: [{ name: '1.8 / 2.0 Hybrid (140/197hp)', fuel: B }] },
       { name: 'C-HR', body: 'suv', engines: [{ name: '1.2 Turbo (116hp)', fuel: B }, { name: '1.8 / 2.0 Hybrid / PHEV', fuel: B }] },
-      { name: 'RAV4', body: 'suv', engines: [{ name: '2.0 Βενζίνη', fuel: B }, { name: '2.5 Hybrid / PHEV', fuel: B }, { name: '2.0 / 2.2 D-4D', fuel: D }] },
-      { name: 'Auris', body: 'hatchback', engines: [{ name: '1.2 Turbo / 1.6 Βενζίνη', fuel: B }, { name: '1.8 Hybrid', fuel: B }, { name: '1.4 / 1.6 D-4D', fuel: D }] },
-      { name: 'Avensis', body: 'sedan', engines: [{ name: '1.6 / 1.8 Βενζίνη', fuel: B }, { name: '1.6 / 2.0 D-4D', fuel: D }] },
-      { name: 'Camry', body: 'sedan', engines: [{ name: '2.5 Hybrid', fuel: B }, { name: '2.0 / 2.5 Βενζίνη', fuel: B }] },
+      { name: 'Auris', body: 'hatchback', engines: [{ name: '1.2 Turbo / 1.33 / 1.6 Βενζίνη', fuel: B }, { name: '1.8 Hybrid (136hp)', fuel: B }, { name: '1.4 / 1.6 / 2.0 D-4D', fuel: D }] },
+      { name: 'RAV4', body: 'suv', engines: [{ name: '2.0 VVT-i / Valvematic', fuel: B }, { name: '2.5 Hybrid / PHEV', fuel: B }, { name: '2.0 / 2.2 D-4D', fuel: D }] },
+      { name: 'Avensis', body: 'sedan', engines: [{ name: '1.6 / 1.8 / 2.0 VVT-i', fuel: B }, { name: '1.6 / 2.0 / 2.2 D-4D', fuel: D }] },
+      { name: 'Camry', body: 'sedan', engines: [{ name: '2.5 Hybrid', fuel: B }, { name: '2.0 / 2.4 / 2.5 Βενζίνη', fuel: B }] },
       { name: 'Land Cruiser', body: 'suv', engines: [{ name: '2.8 / 3.0 D-4D Diesel', fuel: D }, { name: 'V6 / V8 Βενζίνη', fuel: B }] },
       { name: 'Hilux', body: 'pickup', engines: E.pickup }
     ]
@@ -104,16 +240,29 @@ export const CAR_CATALOG = [
     country: 'Γερμανία',
     accent: '#2563eb',
     models: [
-      { name: 'up!', body: 'city', engines: [{ name: '1.0 MPI (60-75hp)', fuel: B }, { name: '1.0 TSI GTI (115hp)', fuel: B }] },
-      { name: 'Polo', body: 'hatchback', engines: [{ name: '1.0 MPI (80hp)', fuel: B }, { name: '1.0 TSI (95-115hp)', fuel: B }, { name: '2.0 TSI GTI (207hp)', fuel: B }, { name: '1.6 TDI (95hp)', fuel: D }] },
-      { name: 'Golf', body: 'hatchback', engines: E.vwGroupCompact },
+      { name: 'up!', body: 'city', engines: [{ name: '1.0 MPI (60-75hp)', fuel: B }, { name: '1.0 TSI (90/115hp)', fuel: B }] },
+      {
+        name: 'Polo',
+        body: 'hatchback',
+        engines: [
+          { name: '1.0 MPI (65-80hp)', fuel: B },
+          { name: '1.0 TSI (95-115hp)', fuel: B },
+          { name: '1.2 / 1.4 Ατμοσφαιρικός (70-85hp)', fuel: B },
+          { name: '1.2 / 1.4 TSI (90-150hp)', fuel: B },
+          { name: '1.8 / 2.0 TSI GTI', fuel: B },
+          { name: '1.2 / 1.4 / 1.6 TDI (75-105hp)', fuel: D }
+        ]
+      },
+      { name: 'Golf', body: 'hatchback', engines: E.vwCompact },
       { name: 'T-Cross', body: 'suv', engines: [{ name: '1.0 TSI (95-115hp)', fuel: B }, { name: '1.5 TSI (150hp)', fuel: B }, { name: '1.6 TDI (95hp)', fuel: D }] },
-      { name: 'T-Roc', body: 'suv', engines: E.vwGroupCompact },
+      { name: 'T-Roc', body: 'suv', engines: E.vwCompact },
       { name: 'Taigo', body: 'suv', engines: [{ name: '1.0 TSI (95-115hp)', fuel: B }, { name: '1.5 TSI (150hp)', fuel: B }] },
-      { name: 'Tiguan', body: 'suv', engines: [{ name: '1.5 TSI / eTSI (130-150hp)', fuel: B }, { name: '1.4 / 1.5 eHybrid', fuel: B }, { name: '2.0 TSI', fuel: B }, { name: '2.0 TDI (150-200hp)', fuel: D }] },
-      { name: 'Passat', body: 'sedan', engines: [{ name: '1.5 TSI / eTSI', fuel: B }, { name: '1.4 / 1.5 GTE eHybrid', fuel: B }, { name: '1.6 / 2.0 TDI', fuel: D }] },
-      { name: 'Arteon', body: 'sedan', engines: [{ name: '1.5 / 2.0 TSI', fuel: B }, { name: '2.0 TDI', fuel: D }] },
+      { name: 'Tiguan', body: 'suv', engines: [{ name: '1.4 / 1.5 TSI / eTSI', fuel: B }, { name: '1.4 / 1.5 eHybrid', fuel: B }, { name: '2.0 TSI', fuel: B }, { name: '2.0 TDI (115-240hp)', fuel: D }] },
+      { name: 'Passat', body: 'sedan', engines: E.vwPremium },
+      { name: 'Scirocco', body: 'coupe', engines: [{ name: '1.4 TSI (122-160hp)', fuel: B }, { name: '2.0 TSI (200-280hp)', fuel: B }, { name: '2.0 TDI', fuel: D }] },
+      { name: 'Arteon', body: 'sedan', engines: [{ name: '1.5 / 2.0 TSI / eHybrid', fuel: B }, { name: '2.0 TDI', fuel: D }] },
       { name: 'Touareg', body: 'suv', engines: [{ name: '3.0 V6 TDI', fuel: D }, { name: '3.0 V6 TSI / eHybrid', fuel: B }] },
+      { name: 'Caddy', body: 'wagon', engines: [{ name: '1.0 / 1.2 / 1.5 TSI', fuel: B }, { name: '1.6 / 2.0 TDI', fuel: D }] },
       { name: 'Amarok', body: 'pickup', engines: E.pickup }
     ]
   },
@@ -122,42 +271,43 @@ export const CAR_CATALOG = [
     country: 'Γαλλία',
     accent: '#38bdf8',
     models: [
-      { name: '108', body: 'city', engines: [{ name: '1.0 VTi (72hp)', fuel: B }, { name: '1.2 PureTech (82hp)', fuel: B }] },
-      { name: '208', body: 'hatchback', engines: [{ name: '1.2 PureTech (75-130hp)', fuel: B }, { name: '1.2 Hybrid (100-136hp)', fuel: B }, { name: '1.5 / 1.6 BlueHDi (100hp)', fuel: D }] },
-      { name: '2008', body: 'suv', engines: [{ name: '1.2 PureTech (100-130hp)', fuel: B }, { name: '1.2 Hybrid (136hp)', fuel: B }, { name: '1.5 BlueHDi (110-130hp)', fuel: D }] },
-      { name: '308', body: 'hatchback', engines: [{ name: '1.2 PureTech (130hp)', fuel: B }, { name: '1.6 Hybrid / PHEV', fuel: B }, { name: '1.5 / 1.6 BlueHDi', fuel: D }] },
-      { name: '3008', body: 'suv', engines: [{ name: '1.2 PureTech / Hybrid', fuel: B }, { name: '1.6 PureTech / PHEV', fuel: B }, { name: '1.5 / 2.0 BlueHDi', fuel: D }] },
+      { name: '107 / 108', body: 'city', engines: [{ name: '1.0 VTi / 1.0i (68-72hp)', fuel: B }, { name: '1.2 PureTech (82hp)', fuel: B }, { name: '1.4 HDi (54hp)', fuel: D }] },
+      {
+        name: '206 / 206+',
+        body: 'hatchback',
+        engines: [
+          { name: '1.1i (60hp)', fuel: B },
+          { name: '1.4 8V/16V (75-90hp)', fuel: B },
+          { name: '1.6 16V / 2.0 GTI (110-177hp)', fuel: B },
+          { name: '1.4 / 1.6 HDi (68-110hp)', fuel: D }
+        ]
+      },
+      {
+        name: '207',
+        body: 'hatchback',
+        engines: [
+          { name: '1.4 8V/16V / VTi (75-95hp)', fuel: B },
+          { name: '1.6 VTi / THP (120-175hp)', fuel: B },
+          { name: '1.4 / 1.6 HDi (68-112hp)', fuel: D }
+        ]
+      },
+      {
+        name: '208',
+        body: 'hatchback',
+        engines: [
+          { name: '1.0 / 1.2 PureTech / VTi (68-130hp)', fuel: B },
+          { name: '1.2 Hybrid (100-136hp)', fuel: B },
+          { name: '1.4 / 1.6 VTi / THP', fuel: B },
+          { name: '1.4 / 1.5 / 1.6 HDi / BlueHDi (68-120hp)', fuel: D }
+        ]
+      },
+      { name: '2008', body: 'suv', engines: [{ name: '1.2 PureTech (82-155hp)', fuel: B }, { name: '1.2 Hybrid (136hp)', fuel: B }, { name: '1.5 / 1.6 BlueHDi (100-130hp)', fuel: D }] },
+      { name: '307 / 308', body: 'hatchback', engines: [{ name: '1.2 PureTech (110-130hp)', fuel: B }, { name: '1.4 / 1.6 VTi / THP', fuel: B }, { name: '1.6 Hybrid / PHEV', fuel: B }, { name: '1.5 / 1.6 / 2.0 HDi / BlueHDi', fuel: D }] },
+      { name: '3008', body: 'suv', engines: [{ name: '1.2 PureTech / Hybrid', fuel: B }, { name: '1.6 PureTech / THP / PHEV', fuel: B }, { name: '1.5 / 1.6 / 2.0 HDi / BlueHDi', fuel: D }] },
       { name: '408', body: 'coupe', engines: [{ name: '1.2 PureTech / Hybrid', fuel: B }, { name: '1.6 Plug-in Hybrid', fuel: B }] },
-      { name: '5008', body: 'suv', engines: [{ name: '1.2 PureTech / Hybrid', fuel: B }, { name: '1.5 / 2.0 BlueHDi', fuel: D }] },
-      { name: '508', body: 'sedan', engines: [{ name: '1.6 PureTech / Hybrid', fuel: B }, { name: '1.5 / 2.0 BlueHDi', fuel: D }] }
-    ]
-  },
-  {
-    brand: 'Hyundai',
-    country: 'Ν. Κορέα',
-    accent: '#0ea5e9',
-    models: [
-      { name: 'i10', body: 'city', engines: [{ name: '1.0 MPI (67hp)', fuel: B }, { name: '1.0 T-GDi (100hp)', fuel: B }, { name: '1.2 MPI (84hp)', fuel: B }] },
-      { name: 'i20', body: 'hatchback', engines: [{ name: '1.2 MPI (84hp)', fuel: B }, { name: '1.0 T-GDi (100-120hp)', fuel: B }, { name: '1.6 T-GDi N (204hp)', fuel: B }, { name: '1.1 / 1.4 CRDi', fuel: D }] },
-      { name: 'i30', body: 'hatchback', engines: [{ name: '1.0 / 1.5 T-GDi', fuel: B }, { name: '2.0 T-GDi N (280hp)', fuel: B }, { name: '1.6 CRDi (115-136hp)', fuel: D }] },
-      { name: 'Bayon', body: 'suv', engines: [{ name: '1.2 MPI (84hp)', fuel: B }, { name: '1.0 T-GDi (100-120hp)', fuel: B }] },
-      { name: 'Kona', body: 'suv', engines: [{ name: '1.0 T-GDi (120hp)', fuel: B }, { name: '1.6 T-GDi (198hp)', fuel: B }, { name: '1.6 Hybrid (141hp)', fuel: B }, { name: '1.6 CRDi', fuel: D }] },
-      { name: 'Tucson', body: 'suv', engines: [{ name: '1.6 T-GDi (150-180hp)', fuel: B }, { name: '1.6 T-GDi Hybrid / PHEV', fuel: B }, { name: '1.6 CRDi (136hp)', fuel: D }] },
-      { name: 'Santa Fe', body: 'suv', engines: [{ name: '1.6 T-GDi Hybrid / PHEV', fuel: B }, { name: '2.2 CRDi Diesel', fuel: D }] }
-    ]
-  },
-  {
-    brand: 'Kia',
-    country: 'Ν. Κορέα',
-    accent: '#dc2626',
-    models: [
-      { name: 'Picanto', body: 'city', engines: [{ name: '1.0 MPI (67hp)', fuel: B }, { name: '1.0 T-GDi (100hp)', fuel: B }, { name: '1.2 MPI (84hp)', fuel: B }] },
-      { name: 'Rio', body: 'hatchback', engines: [{ name: '1.2 MPI (84hp)', fuel: B }, { name: '1.0 T-GDi (100-120hp)', fuel: B }, { name: '1.4 CRDi', fuel: D }] },
-      { name: 'Stonic', body: 'suv', engines: [{ name: '1.2 MPI (84hp)', fuel: B }, { name: '1.0 T-GDi (100-120hp)', fuel: B }] },
-      { name: 'Ceed / XCeed', body: 'hatchback', engines: [{ name: '1.0 / 1.5 T-GDi', fuel: B }, { name: '1.6 Plug-in Hybrid', fuel: B }, { name: '1.6 CRDi', fuel: D }] },
-      { name: 'Niro', body: 'suv', engines: [{ name: '1.6 GDi Hybrid / PHEV', fuel: B }] },
-      { name: 'Sportage', body: 'suv', engines: [{ name: '1.6 T-GDi (150-180hp)', fuel: B }, { name: '1.6 T-GDi Hybrid / PHEV', fuel: B }, { name: '1.6 CRDi (136hp)', fuel: D }] },
-      { name: 'Sorento', body: 'suv', engines: [{ name: '1.6 T-GDi Hybrid / PHEV', fuel: B }, { name: '2.2 CRDi', fuel: D }] }
+      { name: '5008', body: 'suv', engines: [{ name: '1.2 PureTech / Hybrid', fuel: B }, { name: '1.6 THP / PureTech', fuel: B }, { name: '1.5 / 1.6 / 2.0 BlueHDi', fuel: D }] },
+      { name: '508', body: 'sedan', engines: [{ name: '1.6 PureTech / THP / Hybrid', fuel: B }, { name: '1.5 / 1.6 / 2.0 BlueHDi', fuel: D }] },
+      { name: 'Partner / Rifter', body: 'wagon', engines: [{ name: '1.2 PureTech / 1.6 VTi', fuel: B }, { name: '1.5 / 1.6 HDi / BlueHDi', fuel: D }] }
     ]
   },
   {
@@ -165,12 +315,64 @@ export const CAR_CATALOG = [
     country: 'Γερμανία',
     accent: '#eab308',
     models: [
-      { name: 'Corsa', body: 'hatchback', engines: [{ name: '1.2 Ατμοσφαιρικός (75hp)', fuel: B }, { name: '1.2 Turbo (100-130hp)', fuel: B }, { name: '1.2 Hybrid (100-136hp)', fuel: B }, { name: '1.3 / 1.5 Diesel', fuel: D }, { name: '1.4 LPG', fuel: L }] },
-      { name: 'Astra', body: 'hatchback', engines: [{ name: '1.2 Turbo (110-130hp)', fuel: B }, { name: '1.6 Plug-in Hybrid', fuel: B }, { name: '1.5 / 1.6 Diesel', fuel: D }] },
-      { name: 'Crossland', body: 'suv', engines: [{ name: '1.2 Turbo (110-130hp)', fuel: B }, { name: '1.5 Diesel (110hp)', fuel: D }] },
-      { name: 'Mokka', body: 'suv', engines: [{ name: '1.2 Turbo (100-136hp)', fuel: B }, { name: '1.5 Diesel (110hp)', fuel: D }] },
-      { name: 'Grandland', body: 'suv', engines: [{ name: '1.2 Turbo / Hybrid', fuel: B }, { name: '1.6 PHEV', fuel: B }, { name: '1.5 Diesel', fuel: D }] },
-      { name: 'Insignia', body: 'sedan', engines: [{ name: '1.5 / 2.0 Turbo Βενζίνη', fuel: B }, { name: '1.6 / 2.0 CDTi', fuel: D }] }
+      { name: 'Adam / Karl', body: 'city', engines: [{ name: '1.0 / 1.2 / 1.4 Βενζίνη', fuel: B }, { name: '1.4 LPG', fuel: L }] },
+      {
+        name: 'Corsa',
+        body: 'hatchback',
+        engines: [
+          { name: '1.0 / 1.2 / 1.4 Ατμοσφαιρικός (65-100hp)', fuel: B },
+          { name: '1.2 Turbo (100-130hp)', fuel: B },
+          { name: '1.2 Hybrid (100-136hp)', fuel: B },
+          { name: '1.4 / 1.6 Turbo (OPC)', fuel: B },
+          { name: '1.3 CDTi (75/95hp)', fuel: D },
+          { name: '1.5 Diesel (102hp)', fuel: D },
+          { name: '1.2 / 1.4 LPG', fuel: L }
+        ]
+      },
+      {
+        name: 'Astra',
+        body: 'hatchback',
+        engines: [
+          { name: '1.2 / 1.4 / 1.6 Ατμοσφαιρικός', fuel: B },
+          { name: '1.0 / 1.2 / 1.4 / 1.6 Turbo', fuel: B },
+          { name: '1.6 Plug-in Hybrid', fuel: B },
+          { name: '1.3 / 1.5 / 1.6 / 1.7 CDTi / Diesel', fuel: D },
+          { name: '1.4 Turbo LPG', fuel: L }
+        ]
+      },
+      { name: 'Crossland / Meriva', body: 'suv', engines: [{ name: '1.2 Turbo / 1.4 Βενζίνη', fuel: B }, { name: '1.3 / 1.5 / 1.6 Diesel', fuel: D }] },
+      { name: 'Mokka', body: 'suv', engines: [{ name: '1.2 Turbo / Hybrid', fuel: B }, { name: '1.4 Turbo / 1.6 Βενζίνη', fuel: B }, { name: '1.5 / 1.6 / 1.7 Diesel', fuel: D }, { name: '1.4 Turbo LPG', fuel: L }] },
+      { name: 'Grandland', body: 'suv', engines: [{ name: '1.2 Turbo / Hybrid', fuel: B }, { name: '1.6 PHEV', fuel: B }, { name: '1.5 / 1.6 / 2.0 Diesel', fuel: D }] },
+      { name: 'Insignia', body: 'sedan', engines: [{ name: '1.4 / 1.5 / 1.6 / 2.0 Turbo Βενζίνη', fuel: B }, { name: '1.6 / 2.0 CDTi', fuel: D }] }
+    ]
+  },
+  {
+    brand: 'Hyundai',
+    country: 'Ν. Κορέα',
+    accent: '#0ea5e9',
+    models: [
+      { name: 'Atos / i10', body: 'city', engines: [{ name: '1.0 / 1.1 / 1.2 MPI (66-87hp)', fuel: B }, { name: '1.0 T-GDi (100hp)', fuel: B }] },
+      { name: 'Getz / Accent', body: 'hatchback', engines: [{ name: '1.1 / 1.3 / 1.4 / 1.6 Βενζίνη', fuel: B }, { name: '1.5 CRDi Diesel', fuel: D }] },
+      { name: 'i20', body: 'hatchback', engines: [{ name: '1.2 MPI (75-84hp)', fuel: B }, { name: '1.0 T-GDi (100-120hp)', fuel: B }, { name: '1.4 Βενζίνη (100hp)', fuel: B }, { name: '1.6 T-GDi N (204hp)', fuel: B }, { name: '1.1 / 1.4 CRDi', fuel: D }] },
+      { name: 'i30', body: 'hatchback', engines: [{ name: '1.0 / 1.4 / 1.5 T-GDi', fuel: B }, { name: '1.4 / 1.6 MPI', fuel: B }, { name: '2.0 T-GDi N (250-280hp)', fuel: B }, { name: '1.6 CRDi (90-136hp)', fuel: D }] },
+      { name: 'Bayon', body: 'suv', engines: [{ name: '1.2 MPI (84hp)', fuel: B }, { name: '1.0 T-GDi (100-120hp)', fuel: B }] },
+      { name: 'Kona', body: 'suv', engines: [{ name: '1.0 T-GDi (120hp)', fuel: B }, { name: '1.6 T-GDi (198hp)', fuel: B }, { name: '1.6 Hybrid (141hp)', fuel: B }, { name: '1.6 CRDi', fuel: D }] },
+      { name: 'Tucson', body: 'suv', engines: [{ name: '1.6 GDi / T-GDi (132-180hp)', fuel: B }, { name: '1.6 T-GDi Hybrid / PHEV', fuel: B }, { name: '1.6 / 1.7 / 2.0 CRDi', fuel: D }] },
+      { name: 'Santa Fe', body: 'suv', engines: [{ name: '1.6 T-GDi Hybrid / PHEV', fuel: B }, { name: '2.0 / 2.2 CRDi Diesel', fuel: D }] }
+    ]
+  },
+  {
+    brand: 'Kia',
+    country: 'Ν. Κορέα',
+    accent: '#dc2626',
+    models: [
+      { name: 'Picanto', body: 'city', engines: [{ name: '1.0 / 1.1 / 1.2 MPI (65-85hp)', fuel: B }, { name: '1.0 T-GDi (100hp)', fuel: B }] },
+      { name: 'Rio', body: 'hatchback', engines: [{ name: '1.2 / 1.4 MPI (84-109hp)', fuel: B }, { name: '1.0 T-GDi (100-120hp)', fuel: B }, { name: '1.1 / 1.4 CRDi', fuel: D }] },
+      { name: 'Stonic', body: 'suv', engines: [{ name: '1.2 / 1.4 MPI (84-100hp)', fuel: B }, { name: '1.0 T-GDi (100-120hp)', fuel: B }, { name: '1.6 CRDi', fuel: D }] },
+      { name: 'Ceed / ProCeed / XCeed', body: 'hatchback', engines: [{ name: '1.0 / 1.4 / 1.5 T-GDi', fuel: B }, { name: '1.4 / 1.6 MPI/GDi', fuel: B }, { name: '1.6 Plug-in Hybrid', fuel: B }, { name: '1.6 CRDi', fuel: D }] },
+      { name: 'Niro', body: 'suv', engines: [{ name: '1.6 GDi Hybrid / PHEV', fuel: B }] },
+      { name: 'Sportage', body: 'suv', engines: [{ name: '1.6 GDi / T-GDi (132-180hp)', fuel: B }, { name: '1.6 T-GDi Hybrid / PHEV', fuel: B }, { name: '1.6 / 1.7 / 2.0 CRDi', fuel: D }] },
+      { name: 'Sorento', body: 'suv', engines: [{ name: '1.6 T-GDi Hybrid / PHEV', fuel: B }, { name: '2.2 CRDi', fuel: D }] }
     ]
   },
   {
@@ -178,11 +380,12 @@ export const CAR_CATALOG = [
     country: 'Γαλλία',
     accent: '#e11d48',
     models: [
-      { name: 'C1', body: 'city', engines: [{ name: '1.0 VTi (72hp)', fuel: B }] },
-      { name: 'C3', body: 'hatchback', engines: [{ name: '1.2 PureTech (83-110hp)', fuel: B }, { name: '1.2 Hybrid (100hp)', fuel: B }, { name: '1.5 / 1.6 BlueHDi', fuel: D }] },
-      { name: 'C3 Aircross', body: 'suv', engines: [{ name: '1.2 PureTech (110-130hp)', fuel: B }, { name: '1.5 BlueHDi', fuel: D }] },
-      { name: 'C4 / C4 X', body: 'coupe', engines: [{ name: '1.2 PureTech (100-130hp)', fuel: B }, { name: '1.2 Hybrid (136hp)', fuel: B }, { name: '1.5 BlueHDi (130hp)', fuel: D }] },
-      { name: 'C5 Aircross', body: 'suv', engines: [{ name: '1.2 PureTech / Hybrid', fuel: B }, { name: '1.6 PHEV', fuel: B }, { name: '1.5 BlueHDi', fuel: D }] }
+      { name: 'C1', body: 'city', engines: [{ name: '1.0 VTi / 1.0i (68-72hp)', fuel: B }, { name: '1.2 PureTech (82hp)', fuel: B }, { name: '1.4 HDi (54hp)', fuel: D }] },
+      { name: 'Saxo / C2', body: 'city', engines: [{ name: '1.1 / 1.4 / 1.6 16V VTS', fuel: B }, { name: '1.4 HDi / 1.5 D', fuel: D }] },
+      { name: 'C3', body: 'hatchback', engines: [{ name: '1.1 / 1.4 8V/16V', fuel: B }, { name: '1.0 / 1.2 PureTech (68-110hp)', fuel: B }, { name: '1.2 Hybrid (100hp)', fuel: B }, { name: '1.4 / 1.5 / 1.6 HDi / BlueHDi', fuel: D }] },
+      { name: 'C3 Aircross', body: 'suv', engines: [{ name: '1.2 PureTech (82-130hp)', fuel: B }, { name: '1.5 / 1.6 BlueHDi', fuel: D }] },
+      { name: 'Xsara / C4 / C4 Cactus', body: 'hatchback', engines: [{ name: '1.2 PureTech (82-130hp)', fuel: B }, { name: '1.4 / 1.6 VTi / THP', fuel: B }, { name: '1.2 Hybrid (136hp)', fuel: B }, { name: '1.5 / 1.6 HDi / BlueHDi', fuel: D }] },
+      { name: 'C5 Aircross', body: 'suv', engines: [{ name: '1.2 PureTech / Hybrid', fuel: B }, { name: '1.6 PHEV', fuel: B }, { name: '1.5 / 2.0 BlueHDi', fuel: D }] }
     ]
   },
   {
@@ -190,13 +393,12 @@ export const CAR_CATALOG = [
     country: 'Γαλλία',
     accent: '#f59e0b',
     models: [
-      { name: 'Twingo', body: 'city', engines: [{ name: '1.0 SCe (65hp)', fuel: B }, { name: '0.9 TCe (90hp)', fuel: B }] },
-      { name: 'Clio', body: 'hatchback', engines: [{ name: '1.0 SCe (65hp)', fuel: B }, { name: '1.0 TCe (90-100hp)', fuel: B }, { name: '1.0 TCe LPG (100hp)', fuel: L }, { name: '1.6 E-Tech Hybrid (145hp)', fuel: B }, { name: '1.5 Blue dCi', fuel: D }] },
-      { name: 'Captur', body: 'suv', engines: [{ name: '1.0 TCe (90hp)', fuel: B }, { name: '1.0 TCe LPG (100hp)', fuel: L }, { name: '1.3 TCe (140-160hp)', fuel: B }, { name: '1.6 E-Tech Hybrid', fuel: B }, { name: '1.5 dCi', fuel: D }] },
-      { name: 'Megane', body: 'hatchback', engines: [{ name: '1.3 TCe (140hp)', fuel: B }, { name: '1.5 dCi / Blue dCi', fuel: D }] },
+      { name: 'Twingo', body: 'city', engines: [{ name: '1.0 SCe / 1.2 16V (65-75hp)', fuel: B }, { name: '0.9 / 1.2 TCe (90-110hp)', fuel: B }, { name: '1.5 dCi', fuel: D }] },
+      { name: 'Clio', body: 'hatchback', engines: [{ name: '1.0 SCe / 1.2 16V (65-75hp)', fuel: B }, { name: '0.9 / 1.0 / 1.3 TCe (90-140hp)', fuel: B }, { name: '1.0 TCe LPG (100hp)', fuel: L }, { name: '1.6 E-Tech Hybrid (145hp)', fuel: B }, { name: '1.5 dCi / Blue dCi', fuel: D }] },
+      { name: 'Captur', body: 'suv', engines: [{ name: '0.9 / 1.0 / 1.2 / 1.3 TCe', fuel: B }, { name: '1.0 TCe LPG (100hp)', fuel: L }, { name: '1.6 E-Tech Hybrid / PHEV', fuel: B }, { name: '1.5 dCi', fuel: D }] },
+      { name: 'Megane', body: 'hatchback', engines: [{ name: '1.2 / 1.3 TCe / 1.4 / 1.6 16V', fuel: B }, { name: '1.5 / 1.6 / 1.7 dCi', fuel: D }] },
       { name: 'Arkana', body: 'coupe', engines: [{ name: '1.3 TCe Mild Hybrid', fuel: B }, { name: '1.6 E-Tech Hybrid', fuel: B }] },
-      { name: 'Austral', body: 'suv', engines: [{ name: '1.3 Mild Hybrid', fuel: B }, { name: '1.2 E-Tech Full Hybrid', fuel: B }] },
-      { name: 'Kadjar', body: 'suv', engines: [{ name: '1.3 TCe', fuel: B }, { name: '1.5 / 1.7 dCi', fuel: D }] }
+      { name: 'Austral / Kadjar', body: 'suv', engines: [{ name: '1.2 / 1.3 TCe / E-Tech Hybrid', fuel: B }, { name: '1.5 / 1.6 / 1.7 dCi', fuel: D }] }
     ]
   },
   {
@@ -204,11 +406,11 @@ export const CAR_CATALOG = [
     country: 'Ιαπωνία',
     accent: '#2563eb',
     models: [
-      { name: 'Ignis', body: 'city', engines: [{ name: '1.2 Dualjet Hybrid (83hp)', fuel: B }] },
-      { name: 'Swift', body: 'hatchback', engines: [{ name: '1.2 Dualjet Hybrid (83hp)', fuel: B }, { name: '1.0 Boosterjet (112hp)', fuel: B }, { name: '1.4 Boosterjet Sport', fuel: B }] },
-      { name: 'Vitara', body: 'suv', engines: [{ name: '1.4 Boosterjet Hybrid (129hp)', fuel: B }, { name: '1.5 Strong Hybrid (116hp)', fuel: B }, { name: '1.6 DDiS', fuel: D }] },
-      { name: 'S-Cross', body: 'suv', engines: [{ name: '1.4 Boosterjet Hybrid (129hp)', fuel: B }, { name: '1.5 Strong Hybrid (116hp)', fuel: B }, { name: '1.6 DDiS', fuel: D }] },
-      { name: 'Jimny', body: 'suv', engines: [{ name: '1.5 VVT (102hp)', fuel: B }, { name: '1.3 VVT', fuel: B }] }
+      { name: 'Alto / Celerio / Ignis', body: 'city', engines: [{ name: '1.0 / 1.2 Dualjet / Hybrid (68-90hp)', fuel: B }] },
+      { name: 'Swift', body: 'hatchback', engines: [{ name: '1.2 Dualjet / Hybrid (83-94hp)', fuel: B }, { name: '1.3 / 1.5 / 1.6 Βενζίνη', fuel: B }, { name: '1.0 / 1.4 Boosterjet', fuel: B }, { name: '1.3 DDiS Diesel', fuel: D }] },
+      { name: 'SX4 / S-Cross', body: 'suv', engines: [{ name: '1.0 / 1.4 Boosterjet Hybrid', fuel: B }, { name: '1.5 Strong Hybrid', fuel: B }, { name: '1.6 Βενζίνη', fuel: B }, { name: '1.6 / 1.9 / 2.0 DDiS', fuel: D }] },
+      { name: 'Vitara / Grand Vitara', body: 'suv', engines: [{ name: '1.4 Boosterjet Hybrid (129-140hp)', fuel: B }, { name: '1.5 Strong Hybrid', fuel: B }, { name: '1.6 / 2.0 Βενζίνη', fuel: B }, { name: '1.6 / 1.9 DDiS Diesel', fuel: D }] },
+      { name: 'Jimny', body: 'suv', engines: [{ name: '1.3 / 1.5 VVT (85-102hp)', fuel: B }] }
     ]
   },
   {
@@ -216,9 +418,10 @@ export const CAR_CATALOG = [
     country: 'Ιαπωνία',
     accent: '#ef4444',
     models: [
-      { name: 'Micra', body: 'hatchback', engines: [{ name: '1.0 IG-T (92hp)', fuel: B }, { name: '1.2 / 0.9 IG-T', fuel: B }, { name: '1.5 dCi', fuel: D }] },
-      { name: 'Juke', body: 'suv', engines: [{ name: '1.0 DIG-T (114hp)', fuel: B }, { name: '1.6 Hybrid (143hp)', fuel: B }, { name: '1.5 dCi', fuel: D }] },
-      { name: 'Qashqai', body: 'suv', engines: [{ name: '1.3 DIG-T Mild Hybrid (140-158hp)', fuel: B }, { name: '1.5 e-Power Hybrid (190hp)', fuel: B }, { name: '1.5 / 1.6 / 1.7 dCi', fuel: D }] },
+      { name: 'Micra', body: 'hatchback', engines: [{ name: '1.0 / 1.2 / 1.4 Βενζίνη', fuel: B }, { name: '0.9 / 1.0 IG-T (90-117hp)', fuel: B }, { name: '1.5 dCi', fuel: D }] },
+      { name: 'Note / Almera', body: 'hatchback', engines: [{ name: '1.2 / 1.4 / 1.5 / 1.6 Βενζίνη', fuel: B }, { name: '1.5 dCi', fuel: D }] },
+      { name: 'Juke', body: 'suv', engines: [{ name: '1.0 / 1.2 DIG-T / 1.6 Βενζίνη', fuel: B }, { name: '1.6 Hybrid (143hp)', fuel: B }, { name: '1.5 dCi', fuel: D }] },
+      { name: 'Qashqai', body: 'suv', engines: [{ name: '1.2 / 1.3 DIG-T / Mild Hybrid', fuel: B }, { name: '1.6 / 2.0 Βενζίνη', fuel: B }, { name: '1.5 e-Power Hybrid (190hp)', fuel: B }, { name: '1.5 / 1.6 / 1.7 / 2.0 dCi', fuel: D }] },
       { name: 'X-Trail', body: 'suv', engines: [{ name: '1.5 VC-T / e-Power Hybrid', fuel: B }, { name: '1.6 / 1.7 / 2.0 dCi', fuel: D }] },
       { name: 'Navara', body: 'pickup', engines: E.pickup }
     ]
@@ -228,21 +431,10 @@ export const CAR_CATALOG = [
     country: 'Ρουμανία',
     accent: '#10b981',
     models: [
-      { name: 'Sandero / Stepway', body: 'hatchback', engines: [{ name: '1.0 SCe (65hp)', fuel: B }, { name: '1.0 TCe (90-110hp)', fuel: B }, { name: '1.0 ECO-G LPG (100hp)', fuel: L }, { name: '1.5 dCi', fuel: D }] },
-      { name: 'Duster', body: 'suv', engines: [{ name: '1.0 / 1.2 TCe', fuel: B }, { name: '1.0 ECO-G LPG (100hp)', fuel: L }, { name: '1.6 Hybrid (140hp)', fuel: B }, { name: '1.5 Blue dCi (115hp)', fuel: D }] },
-      { name: 'Jogger', body: 'wagon', engines: [{ name: '1.0 TCe (110hp)', fuel: B }, { name: '1.0 ECO-G LPG (100hp)', fuel: L }, { name: '1.6 Hybrid (140hp)', fuel: B }] }
-    ]
-  },
-  {
-    brand: 'Fiat',
-    country: 'Ιταλία',
-    accent: '#dc2626',
-    models: [
-      { name: 'Panda', body: 'city', engines: [{ name: '1.0 Hybrid (70hp)', fuel: B }, { name: '1.2 Βενζίνη (69hp)', fuel: B }, { name: '1.2 LPG', fuel: L }, { name: '1.3 MultiJet', fuel: D }] },
-      { name: '500', body: 'city', engines: [{ name: '1.0 Hybrid (70hp)', fuel: B }, { name: '1.2 Βενζίνη (69hp)', fuel: B }, { name: '0.9 TwinAir', fuel: B }, { name: '1.3 MultiJet', fuel: D }] },
-      { name: '500X', body: 'suv', engines: [{ name: '1.0 / 1.3 FireFly', fuel: B }, { name: '1.5 Hybrid (130hp)', fuel: B }, { name: '1.3 / 1.6 MultiJet', fuel: D }] },
-      { name: 'Tipo', body: 'hatchback', engines: [{ name: '1.0 FireFly (100hp)', fuel: B }, { name: '1.5 Hybrid (130hp)', fuel: B }, { name: '1.3 / 1.6 MultiJet', fuel: D }] },
-      { name: 'Punto', body: 'hatchback', engines: E.compactMix }
+      { name: 'Sandero / Stepway', body: 'hatchback', engines: [{ name: '1.0 SCe / 1.2 16V', fuel: B }, { name: '0.9 / 1.0 TCe (90-110hp)', fuel: B }, { name: '1.0 ECO-G LPG (100hp)', fuel: L }, { name: '1.5 dCi / Blue dCi', fuel: D }] },
+      { name: 'Duster', body: 'suv', engines: [{ name: '1.0 / 1.2 / 1.3 TCe / 1.6 SCe', fuel: B }, { name: '1.0 ECO-G LPG (100hp)', fuel: L }, { name: '1.6 Hybrid (140hp)', fuel: B }, { name: '1.5 dCi / Blue dCi', fuel: D }] },
+      { name: 'Jogger', body: 'wagon', engines: [{ name: '1.0 TCe (110hp)', fuel: B }, { name: '1.0 ECO-G LPG (100hp)', fuel: L }, { name: '1.6 Hybrid (140hp)', fuel: B }] },
+      { name: 'Logan', body: 'sedan', engines: [{ name: '0.9 / 1.0 TCe / 1.4 / 1.6 MPI', fuel: B }, { name: '1.0 ECO-G LPG', fuel: L }, { name: '1.5 dCi', fuel: D }] }
     ]
   },
   {
@@ -250,12 +442,40 @@ export const CAR_CATALOG = [
     country: 'ΗΠΑ / Ευρώπη',
     accent: '#1d4ed8',
     models: [
-      { name: 'Fiesta', body: 'hatchback', engines: [{ name: '1.1 Ti-VCT (75hp)', fuel: B }, { name: '1.0 EcoBoost (100-155hp)', fuel: B }, { name: '1.5 EcoBoost ST (200hp)', fuel: B }, { name: '1.5 TDCi', fuel: D }] },
+      { name: 'Ka / Ka+', body: 'city', engines: [{ name: '1.2 Duratec / Ti-VCT (69-85hp)', fuel: B }, { name: '1.3 TDCi', fuel: D }] },
+      { name: 'Fiesta', body: 'hatchback', engines: [{ name: '1.1 / 1.25 / 1.4 / 1.6 Βενζίνη', fuel: B }, { name: '1.0 EcoBoost (100-155hp)', fuel: B }, { name: '1.5 / 1.6 EcoBoost ST', fuel: B }, { name: '1.4 / 1.5 / 1.6 TDCi', fuel: D }] },
       { name: 'Puma', body: 'suv', engines: [{ name: '1.0 EcoBoost Hybrid (125-170hp)', fuel: B }, { name: '1.5 EcoBlue', fuel: D }] },
-      { name: 'Focus', body: 'hatchback', engines: [{ name: '1.0 EcoBoost Hybrid (125-155hp)', fuel: B }, { name: '2.3 EcoBoost ST (280hp)', fuel: B }, { name: '1.5 EcoBlue (115hp)', fuel: D }] },
-      { name: 'Kuga', body: 'suv', engines: [{ name: '1.5 EcoBoost (150hp)', fuel: B }, { name: '2.5 Hybrid / PHEV', fuel: B }, { name: '1.5 / 2.0 EcoBlue', fuel: D }] },
+      { name: 'Focus', body: 'hatchback', engines: [{ name: '1.0 / 1.5 / 1.6 EcoBoost', fuel: B }, { name: '1.4 / 1.6 / 1.8 / 2.0 Duratec', fuel: B }, { name: '2.3 EcoBoost ST/RS', fuel: B }, { name: '1.5 / 1.6 / 2.0 TDCi / EcoBlue', fuel: D }] },
+      { name: 'Mondeo', body: 'sedan', engines: [{ name: '1.5 / 1.6 / 2.0 EcoBoost / Hybrid', fuel: B }, { name: '1.6 / 2.0 TDCi', fuel: D }] },
+      { name: 'Kuga', body: 'suv', engines: [{ name: '1.5 EcoBoost', fuel: B }, { name: '2.5 Hybrid / PHEV', fuel: B }, { name: '1.5 / 2.0 TDCi / EcoBlue', fuel: D }] },
       { name: 'Mustang', body: 'coupe', engines: [{ name: '2.3 EcoBoost', fuel: B }, { name: '5.0 V8 GT', fuel: B }] },
       { name: 'Ranger', body: 'pickup', engines: E.pickup }
+    ]
+  },
+  {
+    brand: 'Alfa Romeo',
+    country: 'Ιταλία',
+    accent: '#dc2626',
+    models: [
+      {
+        name: 'MiTo',
+        body: 'hatchback',
+        engines: [
+          { name: '1.4 8V/16V (70/78/95hp)', fuel: B },
+          { name: '1.4 MultiAir (105/135/170hp)', fuel: B },
+          { name: '1.4 T-Jet (120/155hp)', fuel: B },
+          { name: '0.9 TwinAir (85/105hp)', fuel: B },
+          { name: '1.3 JTDm (85/95hp)', fuel: D },
+          { name: '1.6 JTDm (120hp)', fuel: D },
+          { name: '1.4 T-Jet LPG (120hp)', fuel: L }
+        ]
+      },
+      { name: '147 / 156 / 159', body: 'hatchback', engines: [{ name: '1.6 / 1.8 / 2.0 Twin Spark / JTS', fuel: B }, { name: '1.9 / 2.4 JTDm Diesel', fuel: D }] },
+      { name: 'Giulietta', body: 'hatchback', engines: [{ name: '1.4 TB / MultiAir (105-170hp)', fuel: B }, { name: '1.75 TBi QV (235-240hp)', fuel: B }, { name: '1.6 / 2.0 JTDm', fuel: D }, { name: '1.4 TB LPG (120hp)', fuel: L }] },
+      { name: 'Junior', body: 'suv', engines: [{ name: '1.2 Ibrida (136hp)', fuel: B }] },
+      { name: 'Tonale', body: 'suv', engines: [{ name: '1.5 Hybrid (130-160hp)', fuel: B }, { name: '1.3 PHEV Q4 (280hp)', fuel: B }, { name: '1.6 Diesel (130hp)', fuel: D }] },
+      { name: 'Giulia', body: 'sedan', engines: [{ name: '2.0 Turbo (200-280hp)', fuel: B }, { name: '2.9 V6 Quadrifoglio', fuel: B }, { name: '2.2 JTDm', fuel: D }] },
+      { name: 'Stelvio', body: 'suv', engines: [{ name: '2.0 Turbo (200-280hp)', fuel: B }, { name: '2.2 JTDm', fuel: D }] }
     ]
   },
   {
@@ -263,15 +483,13 @@ export const CAR_CATALOG = [
     country: 'Γερμανία',
     accent: '#3b82f6',
     models: [
-      { name: 'Σειρά 1 (116i/118i/120i/116d)', body: 'hatchback', engines: E.premiumSedanSuv },
-      { name: 'Σειρά 2 / Active Tourer', body: 'coupe', engines: E.premiumSedanSuv },
-      { name: 'Σειρά 3 (318i/320i/320d/330e)', body: 'sedan', engines: E.premiumSedanSuv },
-      { name: 'Σειρά 4 / Gran Coupé', body: 'coupe', engines: E.premiumSedanSuv },
-      { name: 'Σειρά 5', body: 'sedan', engines: E.premiumSedanSuv },
-      { name: 'X1', body: 'suv', engines: E.premiumSedanSuv },
-      { name: 'X2', body: 'suv', engines: E.premiumSedanSuv },
-      { name: 'X3', body: 'suv', engines: E.premiumSedanSuv },
-      { name: 'X5', body: 'suv', engines: E.premiumSedanSuv }
+      { name: 'Σειρά 1 (E87/F20/F40)', body: 'hatchback', engines: E.bmwSmall },
+      { name: 'Σειρά 2 / Active Tourer', body: 'coupe', engines: E.bmwSmall },
+      { name: 'Σειρά 3 (E46/E90/F30/G20)', body: 'sedan', engines: E.bmwMid },
+      { name: 'Σειρά 4 / Gran Coupé', body: 'coupe', engines: E.bmwMid },
+      { name: 'Σειρά 5', body: 'sedan', engines: E.bmwMid },
+      { name: 'X1 / X2', body: 'suv', engines: E.bmwSmall },
+      { name: 'X3 / X4 / X5', body: 'suv', engines: E.bmwMid }
     ]
   },
   {
@@ -279,15 +497,13 @@ export const CAR_CATALOG = [
     country: 'Γερμανία',
     accent: '#94a3b8',
     models: [
-      { name: 'A-Class (A180/A200/A180d)', body: 'hatchback', engines: E.premiumSedanSuv },
-      { name: 'B-Class', body: 'hatchback', engines: E.premiumSedanSuv },
-      { name: 'CLA', body: 'coupe', engines: E.premiumSedanSuv },
-      { name: 'C-Class (C180/C200/C220d/C300e)', body: 'sedan', engines: E.premiumSedanSuv },
-      { name: 'E-Class', body: 'sedan', engines: E.premiumSedanSuv },
-      { name: 'GLA', body: 'suv', engines: E.premiumSedanSuv },
-      { name: 'GLB', body: 'suv', engines: E.premiumSedanSuv },
-      { name: 'GLC', body: 'suv', engines: E.premiumSedanSuv },
-      { name: 'GLE', body: 'suv', engines: E.premiumSedanSuv }
+      { name: 'A-Class', body: 'hatchback', engines: E.mercCompact },
+      { name: 'B-Class', body: 'hatchback', engines: E.mercCompact },
+      { name: 'CLA', body: 'coupe', engines: E.mercCompact },
+      { name: 'C-Class', body: 'sedan', engines: E.mercMid },
+      { name: 'E-Class', body: 'sedan', engines: E.mercMid },
+      { name: 'GLA / GLB', body: 'suv', engines: E.mercCompact },
+      { name: 'GLC / GLE', body: 'suv', engines: E.mercMid }
     ]
   },
   {
@@ -295,14 +511,11 @@ export const CAR_CATALOG = [
     country: 'Γερμανία',
     accent: '#ef4444',
     models: [
-      { name: 'A1', body: 'hatchback', engines: [{ name: '25 / 30 TFSI (95-115hp)', fuel: B }, { name: '35 / 40 TFSI (150-207hp)', fuel: B }] },
-      { name: 'A3', body: 'hatchback', engines: E.vwGroupCompact },
-      { name: 'A4', body: 'sedan', engines: E.premiumSedanSuv },
-      { name: 'A5', body: 'coupe', engines: E.premiumSedanSuv },
-      { name: 'A6', body: 'sedan', engines: E.premiumSedanSuv },
-      { name: 'Q2', body: 'suv', engines: E.vwGroupCompact },
-      { name: 'Q3', body: 'suv', engines: E.vwGroupCompact },
-      { name: 'Q5', body: 'suv', engines: E.premiumSedanSuv }
+      { name: 'A1', body: 'hatchback', engines: [{ name: '1.0 / 25 / 30 TFSI (95-116hp)', fuel: B }, { name: '1.4 / 1.5 / 35 / 40 TFSI', fuel: B }, { name: '1.6 TDI (90-116hp)', fuel: D }] },
+      { name: 'A3', body: 'hatchback', engines: E.vwCompact },
+      { name: 'A4 / A5 / A6', body: 'sedan', engines: E.vwPremium },
+      { name: 'Q2 / Q3', body: 'suv', engines: E.vwCompact },
+      { name: 'Q5 / Q7', body: 'suv', engines: E.vwPremium }
     ]
   },
   {
@@ -310,13 +523,13 @@ export const CAR_CATALOG = [
     country: 'Τσεχία',
     accent: '#10b981',
     models: [
-      { name: 'Fabia', body: 'hatchback', engines: [{ name: '1.0 MPI (80hp)', fuel: B }, { name: '1.0 TSI (95-115hp)', fuel: B }, { name: '1.5 TSI (150hp)', fuel: B }] },
-      { name: 'Scala', body: 'hatchback', engines: E.vwGroupCompact },
-      { name: 'Kamiq', body: 'suv', engines: [{ name: '1.0 TSI (95-115hp)', fuel: B }, { name: '1.5 TSI (150hp)', fuel: B }] },
-      { name: 'Octavia', body: 'sedan', engines: E.vwGroupCompact },
-      { name: 'Karoq', body: 'suv', engines: E.vwGroupCompact },
-      { name: 'Kodiaq', body: 'suv', engines: [{ name: '1.5 TSI / PHEV', fuel: B }, { name: '2.0 TSI', fuel: B }, { name: '2.0 TDI', fuel: D }] },
-      { name: 'Superb', body: 'sedan', engines: E.premiumSedanSuv }
+      { name: 'Citigo', body: 'city', engines: [{ name: '1.0 MPI (60/75hp)', fuel: B }] },
+      { name: 'Fabia', body: 'hatchback', engines: [{ name: '1.0 / 1.2 / 1.4 MPI/16V', fuel: B }, { name: '1.0 / 1.2 / 1.5 TSI', fuel: B }, { name: '1.4 / 1.6 TDI', fuel: D }] },
+      { name: 'Rapid / Scala', body: 'hatchback', engines: E.vwCompact },
+      { name: 'Kamiq', body: 'suv', engines: [{ name: '1.0 TSI (95-115hp)', fuel: B }, { name: '1.5 TSI (150hp)', fuel: B }, { name: '1.6 TDI', fuel: D }] },
+      { name: 'Octavia', body: 'sedan', engines: E.vwCompact },
+      { name: 'Karoq / Yeti', body: 'suv', engines: E.vwCompact },
+      { name: 'Kodiaq / Superb', body: 'suv', engines: E.vwPremium }
     ]
   },
   {
@@ -324,10 +537,11 @@ export const CAR_CATALOG = [
     country: 'Ισπανία',
     accent: '#f97316',
     models: [
-      { name: 'Ibiza', body: 'hatchback', engines: [{ name: '1.0 MPI (80hp)', fuel: B }, { name: '1.0 TSI (95-115hp)', fuel: B }, { name: '1.5 TSI (150hp)', fuel: B }] },
+      { name: 'Mii', body: 'city', engines: [{ name: '1.0 MPI (60/75hp)', fuel: B }] },
+      { name: 'Ibiza / Cordoba', body: 'hatchback', engines: [{ name: '1.0 / 1.2 / 1.4 MPI/16V', fuel: B }, { name: '1.0 / 1.2 / 1.4 / 1.5 TSI', fuel: B }, { name: '1.4 / 1.6 TDI', fuel: D }] },
       { name: 'Arona', body: 'suv', engines: [{ name: '1.0 TSI (95-115hp)', fuel: B }, { name: '1.5 TSI (150hp)', fuel: B }, { name: '1.6 TDI', fuel: D }] },
-      { name: 'Leon', body: 'hatchback', engines: E.vwGroupCompact },
-      { name: 'Ateca', body: 'suv', engines: E.vwGroupCompact }
+      { name: 'Leon', body: 'hatchback', engines: E.vwCompact },
+      { name: 'Ateca / Altea', body: 'suv', engines: E.vwCompact }
     ]
   },
   {
@@ -341,16 +555,40 @@ export const CAR_CATALOG = [
     ]
   },
   {
+    brand: 'Lancia',
+    country: 'Ιταλία',
+    accent: '#3b82f6',
+    models: [
+      {
+        name: 'Ypsilon',
+        body: 'city',
+        engines: [
+          { name: '1.2 8V/16V (60/69/80hp)', fuel: B },
+          { name: '0.9 TwinAir / 1.0 Hybrid', fuel: B },
+          { name: '1.3 MultiJet Diesel (75/95hp)', fuel: D },
+          { name: '1.2 LPG', fuel: L }
+        ]
+      },
+      {
+        name: 'Delta / Musa',
+        body: 'hatchback',
+        engines: [
+          { name: '1.4 T-Jet / MultiAir (120-150hp)', fuel: B },
+          { name: '1.3 / 1.6 / 1.9 / 2.0 MultiJet', fuel: D }
+        ]
+      }
+    ]
+  },
+  {
     brand: 'Mazda',
     country: 'Ιαπωνία',
     accent: '#ef4444',
     models: [
-      { name: 'Mazda2', body: 'hatchback', engines: [{ name: '1.5 Skyactiv-G (75-115hp)', fuel: B }, { name: '1.5 Hybrid (116hp)', fuel: B }] },
-      { name: 'Mazda3', body: 'hatchback', engines: [{ name: '2.0 / 2.5 e-Skyactiv G/X', fuel: B }, { name: '1.5 / 1.8 / 2.2 Skyactiv-D', fuel: D }] },
-      { name: 'CX-3', body: 'suv', engines: [{ name: '2.0 Skyactiv-G', fuel: B }, { name: '1.5 / 1.8 Skyactiv-D', fuel: D }] },
-      { name: 'CX-30', body: 'suv', engines: [{ name: '2.0 / 2.5 e-Skyactiv G/X', fuel: B }, { name: '1.8 Skyactiv-D', fuel: D }] },
-      { name: 'CX-5', body: 'suv', engines: [{ name: '2.0 / 2.5 e-Skyactiv G', fuel: B }, { name: '2.2 Skyactiv-D', fuel: D }] },
-      { name: 'MX-5', body: 'coupe', engines: [{ name: '1.5 Skyactiv-G (132hp)', fuel: B }, { name: '2.0 Skyactiv-G (184hp)', fuel: B }] }
+      { name: 'Mazda2', body: 'hatchback', engines: [{ name: '1.3 / 1.5 Skyactiv-G (75-115hp)', fuel: B }, { name: '1.5 Hybrid (116hp)', fuel: B }, { name: '1.4 / 1.5 Diesel', fuel: D }] },
+      { name: 'Mazda3', body: 'hatchback', engines: [{ name: '1.6 / 2.0 / 2.5 Skyactiv-G/X', fuel: B }, { name: '1.5 / 1.8 / 2.2 Skyactiv-D', fuel: D }] },
+      { name: 'CX-3 / CX-30', body: 'suv', engines: [{ name: '2.0 / 2.5 Skyactiv-G/X', fuel: B }, { name: '1.5 / 1.8 Skyactiv-D', fuel: D }] },
+      { name: 'CX-5 / CX-60', body: 'suv', engines: [{ name: '2.0 / 2.5 Skyactiv-G / PHEV', fuel: B }, { name: '2.2 / 3.3 Skyactiv-D', fuel: D }] },
+      { name: 'MX-5', body: 'coupe', engines: [{ name: '1.5 / 1.6 / 1.8 / 2.0 Βενζίνη', fuel: B }] }
     ]
   },
   {
@@ -358,11 +596,10 @@ export const CAR_CATALOG = [
     country: 'Ιαπωνία',
     accent: '#dc2626',
     models: [
-      { name: 'Jazz', body: 'hatchback', engines: [{ name: '1.3 / 1.5 i-VTEC', fuel: B }, { name: '1.5 e:HEV Hybrid', fuel: B }] },
-      { name: 'Civic', body: 'hatchback', engines: [{ name: '1.0 / 1.5 VTEC Turbo', fuel: B }, { name: '2.0 e:HEV Hybrid', fuel: B }, { name: '2.0 Type R', fuel: B }, { name: '1.6 i-DTEC', fuel: D }] },
-      { name: 'HR-V', body: 'suv', engines: [{ name: '1.5 i-VTEC / e:HEV Hybrid', fuel: B }, { name: '1.6 i-DTEC', fuel: D }] },
-      { name: 'ZR-V', body: 'suv', engines: [{ name: '2.0 e:HEV Hybrid', fuel: B }] },
-      { name: 'CR-V', body: 'suv', engines: [{ name: '1.5 VTEC Turbo', fuel: B }, { name: '2.0 e:HEV / e:PHEV Hybrid', fuel: B }, { name: '1.6 / 2.2 i-DTEC', fuel: D }] }
+      { name: 'Jazz', body: 'hatchback', engines: [{ name: '1.2 / 1.3 / 1.4 / 1.5 i-VTEC', fuel: B }, { name: '1.5 e:HEV Hybrid', fuel: B }] },
+      { name: 'Civic', body: 'hatchback', engines: [{ name: '1.0 / 1.5 VTEC Turbo / 1.8 i-VTEC', fuel: B }, { name: '2.0 e:HEV Hybrid', fuel: B }, { name: '2.0 Type R', fuel: B }, { name: '1.6 / 2.2 i-DTEC/i-CTDi', fuel: D }] },
+      { name: 'HR-V / ZR-V', body: 'suv', engines: [{ name: '1.5 i-VTEC / 2.0 e:HEV Hybrid', fuel: B }, { name: '1.6 i-DTEC', fuel: D }] },
+      { name: 'CR-V', body: 'suv', engines: [{ name: '1.5 / 2.0 / 2.4 Βενζίνη / e:HEV', fuel: B }, { name: '1.6 / 2.2 i-DTEC', fuel: D }] }
     ]
   },
   {
@@ -370,11 +607,10 @@ export const CAR_CATALOG = [
     country: 'Σουηδία',
     accent: '#38bdf8',
     models: [
-      { name: 'V40', body: 'hatchback', engines: E.premiumSedanSuv },
-      { name: 'S60 / V60', body: 'wagon', engines: E.premiumSedanSuv },
-      { name: 'XC40', body: 'suv', engines: [{ name: '1.5 T2/T3/B3 Βενζίνη', fuel: B }, { name: '2.0 B4/B5 Mild Hybrid', fuel: B }, { name: 'T4/T5 Plug-in Hybrid', fuel: B }, { name: '2.0 D3/D4 Diesel', fuel: D }] },
-      { name: 'XC60', body: 'suv', engines: E.premiumSedanSuv },
-      { name: 'XC90', body: 'suv', engines: E.premiumSedanSuv }
+      { name: 'C30 / S40 / V40', body: 'hatchback', engines: [{ name: '1.5 / 1.6 / 2.0 T2/T3/T4/T5', fuel: B }, { name: '1.6 / 2.0 D2/D3/D4', fuel: D }] },
+      { name: 'S60 / V60', body: 'wagon', engines: [{ name: '2.0 T4/T5/B4/PHEV', fuel: B }, { name: '1.6 / 2.0 D2/D3/D4', fuel: D }] },
+      { name: 'XC40', body: 'suv', engines: [{ name: '1.5 T2/T3/B3 / 2.0 B4/PHEV', fuel: B }, { name: '2.0 D3/D4 Diesel', fuel: D }] },
+      { name: 'XC60 / XC90', body: 'suv', engines: [{ name: '2.0 B5/T6/T8 Plug-in Hybrid', fuel: B }, { name: '2.0 / 2.4 D4/D5 Diesel', fuel: D }] }
     ]
   },
   {
@@ -382,9 +618,9 @@ export const CAR_CATALOG = [
     country: 'Ην. Βασίλειο',
     accent: '#10b981',
     models: [
-      { name: 'Cooper / 3-Door / 5-Door', body: 'hatchback', engines: [{ name: '1.5 TwinPower Turbo (102-156hp)', fuel: B }, { name: '2.0 Cooper S / JCW (178-231hp)', fuel: B }, { name: '1.5 / 2.0 Diesel', fuel: D }] },
-      { name: 'Countryman', body: 'suv', engines: [{ name: '1.5 / 2.0 TwinPower Turbo', fuel: B }, { name: '1.5 Plug-in Hybrid', fuel: B }, { name: '2.0 Diesel', fuel: D }] },
-      { name: 'Clubman', body: 'wagon', engines: E.premiumSedanSuv }
+      { name: 'One / Cooper / Cooper S', body: 'hatchback', engines: [{ name: '1.2 / 1.5 / 1.6 Βενζίνη', fuel: B }, { name: '1.6 / 2.0 Turbo (Cooper S/JCW)', fuel: B }, { name: '1.5 / 1.6 / 2.0 Diesel', fuel: D }] },
+      { name: 'Countryman', body: 'suv', engines: [{ name: '1.5 / 1.6 / 2.0 Βενζίνη / PHEV', fuel: B }, { name: '1.5 / 1.6 / 2.0 Diesel', fuel: D }] },
+      { name: 'Clubman', body: 'wagon', engines: [{ name: '1.5 / 2.0 Turbo Βενζίνη', fuel: B }, { name: '1.5 / 2.0 Diesel', fuel: D }] }
     ]
   },
   {
@@ -392,23 +628,10 @@ export const CAR_CATALOG = [
     country: 'ΗΠΑ',
     accent: '#22c55e',
     models: [
-      { name: 'Avenger', body: 'suv', engines: [{ name: '1.2 Turbo (100hp)', fuel: B }, { name: '1.2 e-Hybrid (100hp)', fuel: B }] },
-      { name: 'Renegade', body: 'suv', engines: [{ name: '1.0 / 1.3 Turbo', fuel: B }, { name: '1.5 e-Hybrid / 4xe PHEV', fuel: B }, { name: '1.6 / 2.0 MultiJet', fuel: D }] },
-      { name: 'Compass', body: 'suv', engines: [{ name: '1.3 Turbo / 1.5 e-Hybrid / 4xe', fuel: B }, { name: '1.6 / 2.0 MultiJet', fuel: D }] },
-      { name: 'Wrangler', body: 'suv', engines: [{ name: '2.0 Turbo / 4xe PHEV', fuel: B }, { name: '2.2 CRD / 2.8 CRD', fuel: D }] }
-    ]
-  },
-  {
-    brand: 'Alfa Romeo',
-    country: 'Ιταλία',
-    accent: '#dc2626',
-    models: [
-      { name: 'MiTo', body: 'hatchback', engines: E.compactMix },
-      { name: 'Giulietta', body: 'hatchback', engines: [{ name: '1.4 TB / MultiAir (120-170hp)', fuel: B }, { name: '1.6 / 2.0 JTDm', fuel: D }] },
-      { name: 'Junior', body: 'suv', engines: [{ name: '1.2 Ibrida (136hp)', fuel: B }] },
-      { name: 'Tonale', body: 'suv', engines: [{ name: '1.5 Hybrid (130-160hp)', fuel: B }, { name: '1.3 PHEV Q4', fuel: B }, { name: '1.6 Diesel (130hp)', fuel: D }] },
-      { name: 'Giulia', body: 'sedan', engines: [{ name: '2.0 Turbo (200-280hp)', fuel: B }, { name: '2.9 V6 Quadrifoglio', fuel: B }, { name: '2.2 JTDm', fuel: D }] },
-      { name: 'Stelvio', body: 'suv', engines: [{ name: '2.0 Turbo (280hp)', fuel: B }, { name: '2.2 JTDm', fuel: D }] }
+      { name: 'Avenger', body: 'suv', engines: [{ name: '1.2 Turbo / e-Hybrid (100hp)', fuel: B }] },
+      { name: 'Renegade', body: 'suv', engines: [{ name: '1.0 / 1.3 / 1.4 Turbo / 4xe', fuel: B }, { name: '1.6 / 2.0 MultiJet', fuel: D }] },
+      { name: 'Compass', body: 'suv', engines: [{ name: '1.3 / 1.4 / 1.5 e-Hybrid / 4xe', fuel: B }, { name: '1.6 / 2.0 MultiJet', fuel: D }] },
+      { name: 'Wrangler / Cherokee', body: 'suv', engines: [{ name: '2.0 Turbo / 4xe / V6', fuel: B }, { name: '2.2 / 2.8 / 3.0 CRD', fuel: D }] }
     ]
   },
   {
@@ -416,10 +639,9 @@ export const CAR_CATALOG = [
     country: 'Ιαπωνία',
     accent: '#ef4444',
     models: [
-      { name: 'Space Star', body: 'city', engines: [{ name: '1.2 MIVEC (71hp)', fuel: B }] },
-      { name: 'Colt', body: 'hatchback', engines: [{ name: '1.0 MPI / Turbo', fuel: B }, { name: '1.6 Hybrid', fuel: B }] },
-      { name: 'ASX', body: 'suv', engines: E.suvMix },
-      { name: 'Eclipse Cross', body: 'suv', engines: [{ name: '1.5 Turbo', fuel: B }, { name: '2.4 PHEV', fuel: B }] },
+      { name: 'Space Star / Colt', body: 'city', engines: [{ name: '1.0 / 1.2 / 1.3 / 1.5 Βενζίνη', fuel: B }, { name: '1.6 Hybrid', fuel: B }, { name: '1.5 DI-D', fuel: D }] },
+      { name: 'Lancer', body: 'sedan', engines: [{ name: '1.5 / 1.6 / 1.8 / 2.0 Βενζίνη', fuel: B }, { name: '1.8 / 2.0 DI-D', fuel: D }] },
+      { name: 'ASX / Eclipse Cross', body: 'suv', engines: [{ name: '1.5 / 1.6 / 2.0 Βενζίνη / PHEV', fuel: B }, { name: '1.6 / 1.8 / 2.2 DI-D', fuel: D }] },
       { name: 'L200', body: 'pickup', engines: E.pickup }
     ]
   },
@@ -438,9 +660,8 @@ export const CAR_CATALOG = [
     country: 'Ιαπωνία',
     accent: '#2563eb',
     models: [
-      { name: 'Impreza', body: 'hatchback', engines: [{ name: '1.6 / 2.0 Boxer Βενζίνη', fuel: B }] },
-      { name: 'XV / Crosstrek', body: 'suv', engines: [{ name: '1.6 / 2.0 e-Boxer Hybrid', fuel: B }, { name: '2.0D Boxer Diesel', fuel: D }] },
-      { name: 'Forester', body: 'suv', engines: [{ name: '2.0 e-Boxer Hybrid', fuel: B }, { name: '2.0D Boxer Diesel', fuel: D }] }
+      { name: 'Impreza / XV / Crosstrek', body: 'suv', engines: [{ name: '1.5 / 1.6 / 2.0 Boxer / e-Boxer', fuel: B }, { name: '2.0D Boxer Diesel', fuel: D }] },
+      { name: 'Forester', body: 'suv', engines: [{ name: '2.0 / 2.5 Boxer / e-Boxer', fuel: B }, { name: '2.0D Boxer Diesel', fuel: D }] }
     ]
   },
   {
@@ -449,9 +670,8 @@ export const CAR_CATALOG = [
     accent: '#94a3b8',
     models: [
       { name: 'LBX', body: 'suv', engines: [{ name: '1.5 Hybrid (136hp)', fuel: B }] },
-      { name: 'UX', body: 'suv', engines: [{ name: '2.0 Hybrid (250h/300h)', fuel: B }] },
-      { name: 'NX', body: 'suv', engines: [{ name: '2.5 Hybrid / PHEV (350h/450h+)', fuel: B }] },
-      { name: 'RX', body: 'suv', engines: [{ name: '2.5 / 3.5 Hybrid', fuel: B }] }
+      { name: 'CT 200h / UX', body: 'suv', engines: [{ name: '1.8 / 2.0 Hybrid', fuel: B }] },
+      { name: 'NX / RX', body: 'suv', engines: [{ name: '2.5 / 3.5 Hybrid / PHEV', fuel: B }] }
     ]
   },
   {
@@ -459,10 +679,9 @@ export const CAR_CATALOG = [
     country: 'Ην. Βασίλειο',
     accent: '#10b981',
     models: [
-      { name: 'Range Rover Evoque', body: 'suv', engines: E.premiumSedanSuv },
-      { name: 'Discovery Sport', body: 'suv', engines: E.premiumSedanSuv },
-      { name: 'Defender', body: 'suv', engines: E.premiumSedanSuv },
-      { name: 'Range Rover / Sport', body: 'suv', engines: E.premiumSedanSuv }
+      { name: 'Range Rover Evoque', body: 'suv', engines: [{ name: '1.5 / 2.0 Turbo / PHEV', fuel: B }, { name: '2.0 / 2.2 Diesel', fuel: D }] },
+      { name: 'Discovery Sport / Freelander', body: 'suv', engines: [{ name: '1.5 / 2.0 Turbo / PHEV', fuel: B }, { name: '2.0 / 2.2 Diesel', fuel: D }] },
+      { name: 'Defender / Range Rover', body: 'suv', engines: [{ name: '2.0 / 3.0 / 4.4 Βενζίνη / PHEV', fuel: B }, { name: '3.0 Diesel', fuel: D }] }
     ]
   },
   {
@@ -470,10 +689,10 @@ export const CAR_CATALOG = [
     country: 'Γερμανία',
     accent: '#eab308',
     models: [
-      { name: 'Macan', body: 'suv', engines: [{ name: '2.0 Turbo Βενζίνη', fuel: B }, { name: '2.9 / 3.0 V6 Turbo', fuel: B }, { name: '3.0 V6 Diesel', fuel: D }] },
+      { name: 'Macan', body: 'suv', engines: [{ name: '2.0 / 2.9 / 3.0 Turbo Βενζίνη', fuel: B }, { name: '3.0 V6 Diesel', fuel: D }] },
       { name: 'Cayenne', body: 'suv', engines: [{ name: '3.0 / 4.0 V6/V8 Βενζίνη / E-Hybrid', fuel: B }, { name: '3.0 / 4.2 Diesel', fuel: D }] },
-      { name: '911', body: 'coupe', engines: [{ name: '3.0 / 3.8 / 4.0 Boxer Βενζίνη', fuel: B }] },
-      { name: 'Panamera', body: 'sedan', engines: [{ name: '2.9 / 4.0 Turbo / E-Hybrid', fuel: B }, { name: 'Diesel', fuel: D }] }
+      { name: '911 / Boxster / Cayman', body: 'coupe', engines: [{ name: '2.0 / 2.5 / 3.0 / 3.8 / 4.0 Boxer', fuel: B }] },
+      { name: 'Panamera', body: 'sedan', engines: [{ name: '2.9 / 4.0 Turbo / E-Hybrid', fuel: B }, { name: '3.0 / 4.0 Diesel', fuel: D }] }
     ]
   },
   {
@@ -481,8 +700,8 @@ export const CAR_CATALOG = [
     country: 'Γερμανία',
     accent: '#f59e0b',
     models: [
-      { name: 'Fortwo', body: 'city', engines: [{ name: '1.0 Βενζίνη (71hp)', fuel: B }, { name: '0.9 Turbo (90hp)', fuel: B }, { name: '0.8 cdi Diesel', fuel: D }] },
-      { name: 'Forfour', body: 'city', engines: [{ name: '1.0 Βενζίνη (71hp)', fuel: B }, { name: '0.9 Turbo (90hp)', fuel: B }] }
+      { name: 'Fortwo', body: 'city', engines: [{ name: '0.7 / 1.0 Βενζίνη (61-71hp)', fuel: B }, { name: '0.9 / 1.0 Turbo (84-109hp)', fuel: B }, { name: '0.8 cdi Diesel', fuel: D }] },
+      { name: 'Forfour', body: 'city', engines: [{ name: '1.0 / 1.1 / 1.3 Βενζίνη', fuel: B }, { name: '0.9 Turbo (90hp)', fuel: B }, { name: '1.5 cdi Diesel', fuel: D }] }
     ]
   },
   {
@@ -490,8 +709,8 @@ export const CAR_CATALOG = [
     country: 'Γαλλία',
     accent: '#a855f7',
     models: [
-      { name: 'DS 3', body: 'suv', engines: [{ name: '1.2 PureTech (100-130hp)', fuel: B }, { name: '1.5 BlueHDi', fuel: D }] },
-      { name: 'DS 4', body: 'hatchback', engines: [{ name: '1.2 PureTech / 1.6 Hybrid', fuel: B }, { name: '1.5 BlueHDi', fuel: D }] },
+      { name: 'DS 3', body: 'suv', engines: [{ name: '1.2 PureTech (100-130hp)', fuel: B }, { name: '1.5 / 1.6 BlueHDi', fuel: D }] },
+      { name: 'DS 4', body: 'hatchback', engines: [{ name: '1.2 PureTech / 1.6 Hybrid', fuel: B }, { name: '1.5 / 1.6 BlueHDi', fuel: D }] },
       { name: 'DS 7', body: 'suv', engines: [{ name: '1.6 PHEV E-Tense', fuel: B }, { name: '1.5 / 2.0 BlueHDi', fuel: D }] }
     ]
   },
@@ -500,7 +719,8 @@ export const CAR_CATALOG = [
     country: 'Ιταλία',
     accent: '#ef4444',
     models: [
-      { name: '595 / 695', body: 'city', engines: [{ name: '1.4 T-Jet (145-180hp)', fuel: B }] }
+      { name: '500 / 595 / 695', body: 'city', engines: [{ name: '1.4 T-Jet (135-180hp)', fuel: B }] },
+      { name: 'Punto Evo / Grande Punto', body: 'hatchback', engines: [{ name: '1.4 T-Jet / MultiAir (155-180hp)', fuel: B }] }
     ]
   },
   {
@@ -516,8 +736,8 @@ export const CAR_CATALOG = [
     country: 'Ην. Βασίλειο',
     accent: '#94a3b8',
     models: [
-      { name: 'XE / XF', body: 'sedan', engines: E.premiumSedanSuv },
-      { name: 'E-PACE / F-PACE', body: 'suv', engines: E.premiumSedanSuv }
+      { name: 'XE / XF', body: 'sedan', engines: [{ name: '2.0 Turbo Βενζίνη', fuel: B }, { name: '2.0 / 2.2 / 3.0 Diesel', fuel: D }] },
+      { name: 'E-PACE / F-PACE', body: 'suv', engines: [{ name: '1.5 / 2.0 Turbo / PHEV', fuel: B }, { name: '2.0 Diesel', fuel: D }] }
     ]
   },
   {
@@ -525,9 +745,9 @@ export const CAR_CATALOG = [
     country: 'ΗΠΑ',
     accent: '#eab308',
     models: [
-      { name: 'Spark / Matiz', body: 'city', engines: E.petrolSmall },
-      { name: 'Aveo / Cruze', body: 'hatchback', engines: E.compactMix },
-      { name: 'Captiva / Trax', body: 'suv', engines: E.suvMix }
+      { name: 'Spark / Matiz', body: 'city', engines: [{ name: '0.8 / 1.0 / 1.2 Βενζίνη', fuel: B }, { name: '1.0 / 1.2 LPG', fuel: L }] },
+      { name: 'Aveo / Lacetti / Cruze', body: 'hatchback', engines: [{ name: '1.2 / 1.4 / 1.6 / 1.8 Βενζίνη', fuel: B }, { name: '1.3 / 1.7 / 2.0 Diesel', fuel: D }, { name: '1.2 / 1.4 LPG', fuel: L }] },
+      { name: 'Captiva / Trax', body: 'suv', engines: [{ name: '1.4 Turbo / 2.4 Βενζίνη', fuel: B }, { name: '1.7 / 2.0 / 2.2 Diesel', fuel: D }] }
     ]
   },
   {
@@ -536,6 +756,99 @@ export const CAR_CATALOG = [
     accent: '#dc2626',
     models: [
       { name: 'D-Max', body: 'pickup', engines: E.pickup }
+    ]
+  },
+  {
+    brand: 'Daihatsu',
+    country: 'Ιαπωνία',
+    accent: '#ef4444',
+    models: [
+      { name: 'Cuore / Charade', body: 'city', engines: [{ name: '1.0 Βενζίνη (58-70hp)', fuel: B }] },
+      { name: 'Sirion / Materia', body: 'hatchback', engines: [{ name: '1.0 / 1.3 / 1.5 Βενζίνη (70-103hp)', fuel: B }] },
+      { name: 'Terios', body: 'suv', engines: [{ name: '1.3 / 1.5 VVT-i (86-105hp)', fuel: B }] }
+    ]
+  },
+  {
+    brand: 'Daewoo',
+    country: 'Ν. Κορέα',
+    accent: '#2563eb',
+    models: [
+      { name: 'Matiz / Tico', body: 'city', engines: [{ name: '0.8 / 1.0 Βενζίνη (51-64hp)', fuel: B }] },
+      { name: 'Kalos / Lanos', body: 'hatchback', engines: [{ name: '1.2 / 1.4 / 1.5 / 1.6 Βενζίνη', fuel: B }] },
+      { name: 'Nubira / Lacetti', body: 'sedan', engines: [{ name: '1.4 / 1.6 / 1.8 / 2.0 Βενζίνη', fuel: B }] }
+    ]
+  },
+  {
+    brand: 'Saab',
+    country: 'Σουηδία',
+    accent: '#3b82f6',
+    models: [
+      { name: '9-3', body: 'sedan', engines: [{ name: '1.8t / 2.0t / 2.0T Turbo (150-210hp)', fuel: B }, { name: '1.9 TiD / TTiD Diesel (120-180hp)', fuel: D }] },
+      { name: '9-5', body: 'sedan', engines: [{ name: '2.0t / 2.3t / 2.3T Aero', fuel: B }, { name: '1.9 / 2.0 / 2.2 / 3.0 TiD', fuel: D }] }
+    ]
+  },
+  {
+    brand: 'Rover',
+    country: 'Ην. Βασίλειο',
+    accent: '#10b981',
+    models: [
+      { name: '25 / 200', body: 'hatchback', engines: [{ name: '1.1 / 1.4 / 1.6 / 1.8 Βενζίνη', fuel: B }, { name: '2.0 TD Diesel', fuel: D }] },
+      { name: '45 / 400 / 75', body: 'sedan', engines: [{ name: '1.4 / 1.6 / 1.8 / 2.0 V6 Βενζίνη', fuel: B }, { name: '2.0 CDT / CDTi Diesel', fuel: D }] }
+    ]
+  },
+  {
+    brand: 'SsangYong / KGM',
+    country: 'Ν. Κορέα',
+    accent: '#0ea5e9',
+    models: [
+      { name: 'Tivoli / XLV', body: 'suv', engines: [{ name: '1.2 / 1.5 / 1.6 Βενζίνη', fuel: B }, { name: '1.6 e-XDi Diesel', fuel: D }] },
+      { name: 'Korando / Torres', body: 'suv', engines: [{ name: '1.5 T-GDi (163hp)', fuel: B }, { name: '1.6 / 2.0 / 2.2 Diesel', fuel: D }] },
+      { name: 'Rexton / Musso', body: 'pickup', engines: [{ name: '2.2 / 2.7 XDi Diesel', fuel: D }] }
+    ]
+  },
+  {
+    brand: 'Dodge',
+    country: 'ΗΠΑ',
+    accent: '#dc2626',
+    models: [
+      { name: 'Caliber / Avenger', body: 'hatchback', engines: [{ name: '1.8 / 2.0 / 2.4 Βενζίνη', fuel: B }, { name: '2.0 CRD Diesel', fuel: D }] },
+      { name: 'Nitro / Journey', body: 'suv', engines: [{ name: '2.4 / 3.7 / 4.0 V6 Βενζίνη', fuel: B }, { name: '2.0 / 2.8 CRD Diesel', fuel: D }] },
+      { name: 'Charger / Challenger / RAM', body: 'coupe', engines: [{ name: '3.6 V6 / 5.7 / 6.4 HEMI V8', fuel: B }] }
+    ]
+  },
+  {
+    brand: 'Chrysler',
+    country: 'ΗΠΑ',
+    accent: '#64748b',
+    models: [
+      { name: 'PT Cruiser', body: 'hatchback', engines: [{ name: '1.6 / 2.0 / 2.4 Βενζίνη', fuel: B }, { name: '2.2 CRD Diesel', fuel: D }] },
+      { name: '300C / Voyager', body: 'sedan', engines: [{ name: '2.7 / 3.5 / 5.7 HEMI V8', fuel: B }, { name: '2.5 / 2.8 / 3.0 CRD Diesel', fuel: D }] }
+    ]
+  },
+  {
+    brand: 'Infiniti',
+    country: 'Ιαπωνία',
+    accent: '#94a3b8',
+    models: [
+      { name: 'Q30 / QX30', body: 'hatchback', engines: [{ name: '1.6t / 2.0t Βενζίνη', fuel: B }, { name: '1.5d / 2.2d Diesel', fuel: D }] },
+      { name: 'Q50 / FX / QX70', body: 'suv', engines: [{ name: '2.0t / 3.5 Hybrid / 3.7 V6', fuel: B }, { name: '2.2d / 3.0d Diesel', fuel: D }] }
+    ]
+  },
+  {
+    brand: 'Chery / Omoda',
+    country: 'Κίνα',
+    accent: '#38bdf8',
+    models: [
+      { name: 'Omoda 5 / Jaecoo 7', body: 'suv', engines: [{ name: '1.6 T-GDI Βενζίνη', fuel: B }, { name: '1.5 Hybrid / PHEV', fuel: B }] },
+      { name: 'Tiggo 4 / 7 / 8', body: 'suv', engines: [{ name: '1.5 / 1.6 Turbo / PHEV', fuel: B }] }
+    ]
+  },
+  {
+    brand: 'Lada',
+    country: 'Ρωσία',
+    accent: '#ef4444',
+    models: [
+      { name: 'Niva', body: 'suv', engines: [{ name: '1.7i Βενζίνη (83hp)', fuel: B }, { name: '1.7 LPG', fuel: L }] }
     ]
   }
 ];
